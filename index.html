@@ -31,7 +31,7 @@
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwCUl2LqvRqGeh6nYnY7ey-oUzKJMRkXlNuBkSz_5TssSrTagftFNE3b9qXdCcMWtqnqw/exec";
     
-    // Lista di base dipendenti (corretta "Frroku Lumturie")
+    // Lista di base dipendenti
     const EMPLOYEES = [
       "Frroku Lumturie",
       "Kelmendi Mimoza",
@@ -51,7 +51,6 @@
   <header class="bg-[#1F3A52] text-white py-4 px-4 shadow-md sticky top-0 z-50">
     <div class="max-w-4xl mx-auto flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <!-- Logo Generato UNOERRE PRESENZE -->
         <div class="w-12 h-12 bg-[#172E43] rounded-xl flex items-center justify-center p-1 border border-slate-700/50 shadow-inner">
           <svg viewBox="0 0 100 100" class="w-full h-full">
             <defs>
@@ -65,7 +64,6 @@
               </linearGradient>
             </defs>
             <rect width="100" height="100" rx="22" fill="#1F3A52" />
-            <!-- Simbolo 1UR / UR Intrecciato -->
             <path d="M26 24h13v34c0 7 5 11 11 11s11-4 11-11V24h13v34c0 14-11 23-24 23s-24-9-24-23V24z" fill="url(#gBlue)" />
             <path d="M48 24h18c8 0 14 5 14 12s-6 12-14 12H48V24z M64 42c4 0 6-2 6-6s-2-6-6-6h-8v12H64z" fill="url(#gTeal)" />
             <path d="M26 24l5-4h8l-5 4z" fill="#60A5FA" opacity="0.8"/>
@@ -84,26 +82,6 @@
   </header>
 
   <main class="max-w-4xl mx-auto w-full px-4 mt-6 flex-grow">
-
-    <!-- SEZIONE 1: ACCESSO ADMIN -->
-    <div id="adminAuthSection" class="hidden bg-white p-6 rounded-2xl custom-shadow border border-slate-100 max-w-md mx-auto my-8">
-      <div class="text-center mb-5">
-        <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-slate-100 text-slate-600 mb-2">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-        </div>
-        <h2 class="text-xl font-bold text-slate-800">Accesso Amministratore</h2>
-        <p class="text-xs text-slate-500 mt-1">Inserisci la chiave di accesso per visualizzare il pannello</p>
-      </div>
-      <div class="space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">CHIAVE ADMIN</label>
-          <input type="password" id="adminKeyInput" class="w-full border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#1F3A52] text-center text-lg tracking-widest font-mono" placeholder="••••">
-        </div>
-        <button onclick="checkAdminLogin()" class="w-full bg-[#1F3A52] hover:bg-[#172E43] text-white py-3 rounded-xl font-semibold transition-all shadow-sm">
-          Accedi
-        </button>
-      </div>
-    </div>
 
     <!-- SEZIONE 2: VISTA DIPENDENTE -->
     <div id="employeeSection" class="hidden space-y-6">
@@ -139,7 +117,6 @@
             </div>
           </div>
 
-          <!-- Campo Ore con Pulsanti Rapidi -->
           <div id="empHoursContainer">
             <label class="block text-xs font-semibold text-slate-500 mb-1 flex justify-between">
               <span>ORE / GIORNO</span>
@@ -155,19 +132,16 @@
             </div>
           </div>
 
-          <!-- Campo Km -->
           <div id="empKmContainer">
             <label class="block text-xs font-semibold text-slate-500 mb-1">KM TRASFERTA (Opzionale)</label>
             <input type="number" id="empKm" step="0.1" min="0" class="w-full border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-[#2563EB]" placeholder="Es: 15.5">
           </div>
 
-          <!-- Upload Certificato / Ricevuta -->
           <div>
             <label class="block text-xs font-semibold text-slate-500 mb-1">CERTIFICATO / RICEVUTA (Opzionale)</label>
             <input type="file" id="empFile" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
           </div>
 
-          <!-- Note -->
           <div>
             <label class="block text-xs font-semibold text-slate-500 mb-1">NOTE / DETTAGLI</label>
             <textarea id="empNotes" rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563EB]" placeholder="Eventuali annotazioni..."></textarea>
@@ -179,7 +153,6 @@
         </form>
       </div>
 
-      <!-- Storico Personale Dipendente -->
       <div class="bg-white p-5 rounded-2xl custom-shadow border border-slate-100">
         <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-3">Le tue ultime segnalazioni</h3>
         <div id="empHistoryList" class="space-y-3">
@@ -191,9 +164,8 @@
     <!-- SEZIONE 3: PANNELLO AMMINISTRATORE -->
     <div id="adminSection" class="hidden space-y-6">
       
-      <!-- Pulsantiera Rapida Admin -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <button onclick="showAdminTab('registrazioni')" class="bg-[#1F3A52] text-white p-4 rounded-2xl custom-shadow flex flex-col items-center justify-center text-center gap-1 hover:opacity-95">
+        <button onclick="loadAdminData()" class="bg-[#1F3A52] text-white p-4 rounded-2xl custom-shadow flex flex-col items-center justify-center text-center gap-1 hover:opacity-95">
           <svg class="w-6 h-6 text-[#00D2C4]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
           <span class="text-xs font-bold mt-1">Registrazioni</span>
         </button>
@@ -211,7 +183,6 @@
         </button>
       </div>
 
-      <!-- Sezione Filtri Admin -->
       <div class="bg-white p-4 rounded-2xl custom-shadow border border-slate-100 space-y-3">
         <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider">Filtra Segnalazioni</h3>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -242,7 +213,6 @@
         </div>
       </div>
 
-      <!-- Elenco Segnalazioni Admin -->
       <div class="bg-white rounded-2xl custom-shadow border border-slate-100 overflow-hidden">
         <div class="p-4 bg-slate-50 border-b border-slate-100 flex justify-between items-center">
           <h3 class="font-bold text-slate-800 text-sm">Richieste e Segnalazioni</h3>
@@ -386,24 +356,20 @@
 
   <!-- LOGICHE JAVASCRIPT -->
   <script>
-    let currentMode = "employee"; // "employee" o "admin"
+    let currentMode = "employee";
     let currentEmployee = "";
     let currentToken = "";
     let adminKey = "";
     let cachedAdminRecords = [];
 
-    // All'avvio
     window.addEventListener("DOMContentLoaded", () => {
-      // Inizializza data odierna
       const todayIso = new Date().toISOString().split("T")[0];
       document.getElementById("empDate").value = todayIso;
       document.getElementById("manDate").value = todayIso;
       document.getElementById("expMonth").value = new Date().getMonth() + 1;
 
-      // Popola select dipendenti
       populateEmployeeSelects();
 
-      // Controlla parametri URL
       const urlParams = new URLSearchParams(window.location.search);
       const dipParam = urlParams.get("dip");
       const tokenParam = urlParams.get("token");
@@ -411,13 +377,7 @@
 
       if (isAdmin) {
         currentMode = "admin";
-        const savedKey = localStorage.getItem("unoerre_admin_key");
-        if (savedKey) {
-          adminKey = savedKey;
-          showAdminPanel();
-        } else {
-          document.getElementById("adminAuthSection").classList.remove("hidden");
-        }
+        showAdminPanel();
       } else if (dipParam && tokenParam) {
         currentMode = "employee";
         currentEmployee = dipParam;
@@ -447,7 +407,6 @@
       });
     }
 
-    // Toggle dei campi in base a Tipologia (Permesso, Ferie, ecc.)
     function toggleEmpFields() {
       const type = document.getElementById("empType").value;
       const hoursContainer = document.getElementById("empHoursContainer");
@@ -469,7 +428,6 @@
         hoursSignNote.textContent = "Segno + automatico";
         kmContainer.classList.remove("hidden");
       } else {
-        // Giustificativi a giornata (Ferie, Malattia, ecc.)
         hoursContainer.classList.remove("hidden");
         quickHours.classList.add("hidden");
         hoursInput.value = getCodeForType(type);
@@ -513,7 +471,7 @@
       const hoursInput = document.getElementById("empHours");
       const type = document.getElementById("empType").value;
       if (type === "Permesso") {
-        hoursInput.value = Math.abs(h); // Verrà normalizzato a negativo al submit
+        hoursInput.value = Math.abs(h);
       } else {
         hoursInput.value = h > 0 ? `+${h}` : h;
       }
@@ -537,7 +495,6 @@
       return cleaned.replace(".", ",");
     }
 
-    // FORMATTAZIONE DATA GG-MM-AAAA
     function formatDateDMY(dateStr) {
       if (!dateStr) return "";
       if (/^\d{2}-\d{2}-\d{4}$/.test(dateStr)) return dateStr;
@@ -550,34 +507,12 @@
       return dateStr;
     }
 
-    // ACCESSO ADMIN
-    function checkAdminLogin() {
-      const key = document.getElementById("adminKeyInput").value.trim();
-      if (!key) return showToast("Inserisci la chiave admin", "error");
-
-      showToast("Verifica in corso...", "info");
-      fetch(`${SCRIPT_URL}?action=verifyAdmin&key=${encodeURIComponent(key)}`)
-        .then(r => r.json())
-        .then(data => {
-          if (data.status === "success" && data.valid) {
-            adminKey = key;
-            localStorage.setItem("unoerre_admin_key", key);
-            document.getElementById("adminAuthSection").classList.add("hidden");
-            showAdminPanel();
-          } else {
-            showToast("Chiave errata o non valida", "error");
-          }
-        })
-        .catch(() => showToast("Errore di connessione", "error"));
-    }
-
     function showAdminPanel() {
       document.getElementById("headerBadge").classList.remove("hidden");
       document.getElementById("adminSection").classList.remove("hidden");
       loadAdminData();
     }
 
-    // CARICAMENTO STORICO DIPENDENTE
     function loadEmployeeHistory() {
       const listDiv = document.getElementById("empHistoryList");
       fetch(`${SCRIPT_URL}?action=getHistory&dip=${encodeURIComponent(currentEmployee)}&token=${encodeURIComponent(currentToken)}`)
@@ -622,7 +557,6 @@
             </div>
             ${r.Stato === "Approvato" ? `
               <button onclick="shareOnWhatsApp('${r.Data}', '${r.Tipo_Eccezione}', '${r.Codice_o_Ore}', '${r.Note || ""}', '${r.Certificato_URL || ""}')" class="mt-2 inline-flex items-center justify-center gap-1.5 self-start text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg border border-emerald-200 transition-colors">
-                <svg class="w-4 h-4 text-emerald-600" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.724-1.455L0 24zm6.59-4.846c1.62.962 3.22 1.468 4.932 1.47 5.432-.001 9.853-4.385 9.856-9.774.002-2.611-1.012-5.066-2.859-6.915C16.688 2.086 14.237.07 11.63.07 6.2.07 1.782 4.453 1.779 9.843c-.001 1.714.464 3.391 1.346 4.869l-.987 3.604 3.709-.962zm10.707-3.992c-.287-.144-1.701-.833-1.963-.928-.263-.096-.454-.144-.645.144-.191.288-.741.928-.908 1.12-.167.192-.335.216-.622.072-.287-.144-1.21-.443-2.305-1.411-.852-.754-1.427-1.685-1.595-1.973-.167-.288-.018-.444.125-.587.129-.129.287-.335.43-.503.144-.168.191-.288.287-.48.096-.192.048-.36-.024-.503-.072-.144-.645-1.536-.884-2.112-.233-.559-.469-.483-.645-.492-.167-.008-.358-.01-.55-.01s-.502.072-.765.36c-.263.288-1.004.975-1.004 2.375 0 1.4 1.028 2.75 1.171 2.942.144.192 2.023 3.064 4.901 4.296.684.293 1.218.468 1.635.6.687.217 1.312.186 1.805.113.55-.082 1.701-.69 1.94-.1.24-.653.24-1.213.167-1.309z"/></svg>
                 Invia su WhatsApp
               </button>
             ` : ""}
@@ -646,7 +580,6 @@
       window.open(url, "_blank");
     }
 
-    // INVIO SEGNALAZIONE DIPENDENTE
     function handleEmployeeSubmit(e) {
       e.preventDefault();
       const submitBtn = document.getElementById("empSubmitBtn");
@@ -719,7 +652,6 @@
       });
     }
 
-    // CARICAMENTO DATI ADMIN
     function loadAdminData() {
       const listDiv = document.getElementById("adminHistoryList");
       listDiv.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm">Caricamento in corso...</div>`;
@@ -754,7 +686,7 @@
         filtered = filtered.filter(r => {
           if (!r.Data) return false;
           const parts = String(r.Data).split("-");
-          const m = parts.length === 3 ? (parts[0].length === 4 ? parts[1] : parts[1]) : "";
+          const m = parts.length === 3 ? parts[1] : "";
           return m === fMonth;
         });
       }
@@ -795,7 +727,6 @@
 
             ${r.Certificato_URL ? `
               <a href="${r.Certificato_URL}" target="_blank" class="text-xs text-indigo-600 hover:underline flex items-center gap-1 font-medium mt-1">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
                 Visualizza Certificato
               </a>
             ` : ""}
@@ -838,7 +769,6 @@
       .catch(() => showToast("Errore di connessione", "error"));
     }
 
-    // INSERIMENTO MANUALE ADMIN
     function openManualInsertModal() {
       document.getElementById("manualInsertModal").classList.remove("hidden");
       toggleManFields();
@@ -882,7 +812,6 @@
       .catch(() => showToast("Errore di rete", "error"));
     }
 
-    // ESPORTAZIONE EXCEL
     function openExportModal() {
       document.getElementById("exportModal").classList.remove("hidden");
     }
@@ -927,7 +856,6 @@
         });
     }
 
-    // GESTIONE TOKEN E LINK
     function openTokenManager() {
       document.getElementById("tokenModal").classList.remove("hidden");
       loadTokens();
@@ -1013,7 +941,6 @@
         .catch(() => showToast("Errore copia negli appunti", "error"));
     }
 
-    // TOAST NOTIFICATION SYSTEM
     function showToast(msg, type = "info") {
       const toast = document.getElementById("toast");
       toast.textContent = msg;
