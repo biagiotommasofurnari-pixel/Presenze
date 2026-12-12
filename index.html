@@ -71,8 +71,8 @@
     }
     .alert.ok { display: block; background: var(--ok-bg); color: var(--ok-text); }
     .alert.err { display: block; background: var(--err-bg); color: var(--err-text); }
-    .history-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
-    .history-header select { margin-bottom: 0; width: auto; flex: 1; padding: 8px 10px; font-size: 14px; }
+    .history-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .history-header select { margin-bottom: 0; width: auto; flex: 1; min-width: 140px; padding: 8px 10px; font-size: 14px; }
     .item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 9px; background: #fcfdff; }
     .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .item-title { font-weight: 700; font-size: 14px; }
@@ -96,7 +96,7 @@
         <div class="header-top">
           <div class="brand-wrap">
             <div class="logo-box">
-              <svg viewBox="0 0 100 100" class="w-full h-full" style="width:100%;height:100%;">
+              <svg viewBox="0 0 100 100" style="width:100%;height:100%;">
                 <defs>
                   <linearGradient id="gBlueEmp" x1="0%" y1="0%" x2="100%" y2="100%">
                     <stop offset="0%" stop-color="#3B82F6"/>
@@ -162,6 +162,12 @@
         <div class="history-header">
           <select id="empMonthFilter" onchange="renderEmployeeHistory()">
             <option value="all">Tutti i mesi</option>
+          </select>
+          <select id="empStateFilter" onchange="renderEmployeeHistory()">
+            <option value="all">Tutti gli stati</option>
+            <option value="approvato">Approvate</option>
+            <option value="in attesa">In attesa</option>
+            <option value="rifiutato">Rifiutate</option>
           </select>
           <button type="button" class="btn-secondary" onclick="loadEmployeeHistory(true)">Aggiorna</button>
         </div>
@@ -300,6 +306,11 @@
       "Trimi Nefize",
       "Vangjeli Marsida"
     ];
+    const MONTH_NAMES_IT = {
+      "01": "Gennaio", "02": "Febbraio", "03": "Marzo", "04": "Aprile",
+      "05": "Maggio", "06": "Giugno", "07": "Luglio", "08": "Agosto",
+      "09": "Settembre", "10": "Ottobre", "11": "Novembre", "12": "Dicembre"
+    };
     const params = new URLSearchParams(window.location.search);
     const isAdminMode = params.get("admin") === "1";
 
@@ -337,6 +348,12 @@
         if (dmy) return `${dmy[3]}-${dmy[2]}`;
       }
       return "";
+    }
+    function formatMonthLabel(ym) {
+      const m = String(ym || "").match(/^(\d{4})-(\d{2})$/);
+      if (!m) return ym;
+      const nomeMese = MONTH_NAMES_IT[m[2]] || m[2];
+      return `${nomeMese} - ${m[1]}`;
     }
     function formatDisplayDate(val) {
       if (!val) return "";
@@ -426,16 +443,21 @@
         const ym = extractYearMonth(r);
         if (/^\d{4}-\d{2}$/.test(ym)) months.add(ym);
       });
-      sel.innerHTML = `<option value="all">Tutti i mesi</option>` + Array.from(months).sort().reverse().map(m => `<option value="${m}">${m}</option>`).join("");
+      sel.innerHTML = `<option value="all">Tutti i mesi</option>` + Array.from(months).sort().reverse().map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join("");
       if (Array.from(months).includes(currentVal)) sel.value = currentVal;
     }
 
     function renderEmployeeHistory() {
-      const filter = document.getElementById("empMonthFilter").value;
-      const list = empRecordsCache.filter(r => filter === "all" || extractYearMonth(r) === filter);
+      const monthFilter = document.getElementById("empMonthFilter").value;
+      const stateFilter = document.getElementById("empStateFilter").value;
+      const list = empRecordsCache.filter(r => {
+        const matchMonth = monthFilter === "all" || extractYearMonth(r) === monthFilter;
+        const matchState = stateFilter === "all" || String(r.Stato_Approvazione || "In attesa").toLowerCase() === stateFilter;
+        return matchMonth && matchState;
+      });
       const container = document.getElementById("empHistoryList");
       if (!list.length) {
-        container.innerHTML = "<div class='item-meta'>Nessuna registrazione trovata per il mese selezionato.</div>";
+        container.innerHTML = "<div class='item-meta'>Nessuna registrazione trovata per i filtri selezionati.</div>";
         return;
       }
       container.innerHTML = list.map(r => {
@@ -455,6 +477,29 @@
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
+    }
+
+    function openAdminWhatsAppRequest(dateVal, type, codiceOre, noteVal) {
+      let msg = `Richiesta approvazione presenze UNOERRE\n`;
+      msg += `• Dipendente: ${currentDip || "Dipendente"}\n`;
+      msg += `• Data: ${formatDisplayDate(dateVal)}\n`;
+      msg += `• Tipo: ${type}\n`;
+      if (codiceOre) msg += `• Ore/Codice: ${codiceOre}\n`;
+      if (noteVal) msg += `• Note: ${noteVal}\n`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function openEmployeeRejectionWhatsApp(record) {
+      let msg = `Segnalazione presenze UNOERRE RIFIUTATA\n`;
+      if (record) {
+        if (record.Dipendente) msg += `• Dipendente: ${record.Dipendente}\n`;
+        if (record.Data) msg += `• Data: ${formatDisplayDate(record.Data)}\n`;
+        if (record.Tipo_Eccezione) msg += `• Tipo: ${record.Tipo_Eccezione}\n`;
+        if (record.Codice_o_Ore) msg += `• Ore/Codice: ${record.Codice_o_Ore}\n`;
+        if (record.Km) msg += `• KM: ${record.Km}\n`;
+        if (record.Note_o_Protocollo) msg += `• Note: ${record.Note_o_Protocollo}\n`;
+      }
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
     }
 
     async function submitEmployeeEntry() {
@@ -488,6 +533,9 @@
           showAlert("empAlert", "Segnalazione salvata sul Foglio Google!", true);
           document.getElementById("empHours").value = ""; document.getElementById("empNote").value = ""; document.getElementById("empCert").value = "";
           await loadEmployeeHistory(true);
+          if (confirm("Inviare segnalazione via whatsapp?")) {
+            openAdminWhatsAppRequest(dateVal, selectedType, codiceOre, noteVal);
+          }
         }
       } catch (e) { showAlert("empAlert", "Errore di rete durante l'invio.", false); }
       finally { btn.disabled = false; btn.textContent = "Invia segnalazione"; }
@@ -508,7 +556,7 @@
         const ym = extractYearMonth(r);
         if (/^\d{4}-\d{2}$/.test(ym)) months.add(ym);
       });
-      sel.innerHTML = `<option value="all">Tutti i mesi</option>` + Array.from(months).sort().reverse().map(m => `<option value="${m}">${m}</option>`).join("");
+      sel.innerHTML = `<option value="all">Tutti i mesi</option>` + Array.from(months).sort().reverse().map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join("");
       if (Array.from(months).includes(currentVal)) sel.value = currentVal;
     }
 
@@ -558,8 +606,14 @@
     }
 
     async function decideEntry(idVoce, action) {
+      const targetRecord = adminRecordsCache.find(r => String(r.ID_Voce) === String(idVoce));
       const data = await (await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action, adminKey, ID_Voce: idVoce, Autorizzatore: "Amministratore Unoerre" }) })).json();
-      if (data.ok) await loadAdminRecords(true);
+      if (data.ok) {
+        await loadAdminRecords(true);
+        if (action === "reject") {
+          openEmployeeRejectionWhatsApp(targetRecord);
+        }
+      }
     }
 
     async function generateEmployeeLink() {
