@@ -146,7 +146,7 @@
           <span class="badge-role">Amministratore</span>
         </div>
         <h1>Panoramica Presenze & Approvazioni</h1>
-        <p>Approva o rifiuta richieste e genera link personali per i dipendenti</p>
+        <p>Approva o rifiuta richieste, inserisci straordinari e KM, esporta Excel e gestisci i link</p>
       </div>
       <div class="card" id="adminLoginCard">
         <label for="adminKeyInput">Chiave Amministratore</label>
@@ -154,22 +154,29 @@
         <button type="button" class="btn-primary" onclick="unlockAdmin()">Accedi al pannello</button>
       </div>
       <div id="adminContent" class="hidden">
+        <!-- 1. SEGNALAZIONI DIPENDENTI IN ALTO -->
         <div class="card">
-          <h2>Genera nuovo link per dipendente</h2>
-          <label for="tokenEmpSelect">Seleziona dipendente</label>
-          <select id="tokenEmpSelect"></select>
-          <button type="button" class="btn-primary" onclick="generateEmployeeLink()">Genera link personale</button>
-          <div id="linkResultBox" class="hidden" style="margin-top:12px;">
-            <input type="text" id="generatedLinkInput" readonly />
-            <div style="display:flex; gap:8px;">
-              <button type="button" class="btn-secondary" style="flex:1;" onclick="copyGeneratedLink()">Copia link</button>
-              <button type="button" class="btn-primary" style="flex:1;" onclick="shareLinkWhatsApp()">Invia su WhatsApp</button>
-            </div>
+          <h2>Segnalazioni dipendenti</h2>
+          <label for="adminEmpFilter">Filtra per dipendente</label>
+          <select id="adminEmpFilter" onchange="renderAdminRecords()">
+            <option value="all">Tutti i dipendenti</option>
+          </select>
+          <div class="history-header">
+            <select id="adminStateFilter" onchange="renderAdminRecords()">
+              <option value="in attesa">Solo in attesa</option>
+              <option value="all">Tutte le voci</option>
+              <option value="approvato">Approvate</option>
+              <option value="rifiutato">Rifiutate</option>
+            </select>
+            <button type="button" class="btn-secondary" onclick="loadAdminRecords(true)">Aggiorna</button>
           </div>
-          <div id="tokenAlert" class="alert"></div>
+          <div id="adminRecordsList">Caricamento...</div>
+          <div class="sync-note" id="adminSyncNote">Aggiornamento automatico attivo</div>
         </div>
+
+        <!-- 2. INSERIMENTO MANUALE STRAORDINARI E KM NEL MEZZO -->
         <div class="card">
-          <h2>Inserimento manuale dipendente e KM</h2>
+          <h2>Inserimento manuale straordinari e KM</h2>
           <label for="manEmpSelect">Dipendente</label>
           <select id="manEmpSelect"></select>
           <label for="manDate">Data</label>
@@ -184,13 +191,15 @@
             <option value="Legge 104">Legge 104 (L)</option>
             <option value="KM">Solo KM</option>
           </select>
-          <label for="manOre">Ore o Codice (es. 1.5, -2, FE)</label>
-          <input type="text" id="manOre" placeholder="Es. 1.5" />
+          <label for="manOre">Ore straordinario o Codice (es. +1.5, 2, -1, FE)</label>
+          <input type="text" id="manOre" placeholder="Es. +1.5 oppure 2" />
           <label for="manKm">KM (opzionale)</label>
           <input type="number" step="0.1" id="manKm" placeholder="Es. 120" />
           <button type="button" class="btn-primary" onclick="submitAdminManual()">Salva voce approvata</button>
           <div id="manAlert" class="alert"></div>
         </div>
+
+        <!-- 3. ESPORTAZIONE EXCEL -->
         <div class="card">
           <h2>Esporta Excel / Invia al Consulente</h2>
           <label for="expMonth">Mese (AAAA-MM)</label>
@@ -201,19 +210,21 @@
           </div>
           <div id="expAlert" class="alert"></div>
         </div>
+
+        <!-- 4. GENERATORE LINK DIPENDENTE IN FONDO -->
         <div class="card">
-          <h2>Segnalazioni dipendenti</h2>
-          <div class="history-header">
-            <select id="adminStateFilter" onchange="renderAdminRecords()">
-              <option value="in attesa">Solo in attesa</option>
-              <option value="all">Tutte le voci</option>
-              <option value="approvato">Approvate</option>
-              <option value="rifiutato">Rifiutate</option>
-            </select>
-            <button type="button" class="btn-secondary" onclick="loadAdminRecords(true)">Aggiorna</button>
+          <h2>Genera nuovo link per dipendente</h2>
+          <label for="tokenEmpSelect">Seleziona dipendente</label>
+          <select id="tokenEmpSelect"></select>
+          <button type="button" class="btn-primary" onclick="generateEmployeeLink()">Genera link personale</button>
+          <div id="linkResultBox" class="hidden" style="margin-top:12px;">
+            <input type="text" id="generatedLinkInput" readonly />
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn-secondary" style="flex:1;" onclick="copyGeneratedLink()">Copia link</button>
+              <button type="button" class="btn-primary" style="flex:1;" onclick="shareLinkWhatsApp()">Invia su WhatsApp</button>
+            </div>
           </div>
-          <div id="adminRecordsList">Caricamento...</div>
-          <div class="sync-note" id="adminSyncNote">Aggiornamento automatico attivo</div>
+          <div id="tokenAlert" class="alert"></div>
         </div>
       </div>
     </div>
@@ -413,6 +424,7 @@
       const opts = EMPLOYEES.map(e => `<option value="${e}">${e}</option>`).join("");
       document.getElementById("tokenEmpSelect").innerHTML = opts;
       document.getElementById("manEmpSelect").innerHTML = opts;
+      document.getElementById("adminEmpFilter").innerHTML = `<option value="all">Tutti i dipendenti</option>` + opts;
     }
 
     function unlockAdmin() {
@@ -440,10 +452,15 @@
     }
 
     function renderAdminRecords() {
+      const empFilter = document.getElementById("adminEmpFilter").value;
       const stFilter = document.getElementById("adminStateFilter").value;
-      const list = adminRecordsCache.filter(r => stFilter === "all" || String(r.Stato_Approvazione || "").toLowerCase() === stFilter);
+      const list = adminRecordsCache.filter(r => {
+        const matchEmp = empFilter === "all" || String(r.Dipendente || "").trim() === empFilter;
+        const matchSt = stFilter === "all" || String(r.Stato_Approvazione || "").toLowerCase() === stFilter;
+        return matchEmp && matchSt;
+      });
       const container = document.getElementById("adminRecordsList");
-      if (!list.length) { container.innerHTML = "<div class='item-meta'>Nessuna voce in questa categoria.</div>"; return; }
+      if (!list.length) { container.innerHTML = "<div class='item-meta'>Nessuna voce corrispondente ai filtri selezionati.</div>"; return; }
       container.innerHTML = list.map(r => {
         const st = String(r.Stato_Approvazione || "In attesa");
         const stLow = st.toLowerCase();
