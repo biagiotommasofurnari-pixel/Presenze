@@ -659,7 +659,8 @@
     }
 
     async function downloadXlsx() {
-      const month = document.getElementById("expMonth").value || "all";
+      const month = document.getElementById("expMonth").value;
+      if (!month) { showAlert("expAlert", "Seleziona prima il mese da esportare.", false); return; }
       const data = await (await fetch(`${SCRIPT_URL}?mode=export_xlsx&adminKey=${encodeURIComponent(adminKey)}&month=${encodeURIComponent(month)}&state=approvato`)).json();
       if (!data.ok) { showAlert("expAlert", data.error || "Errore export.", false); return; }
       const a = document.createElement("a");
@@ -669,7 +670,8 @@
     }
 
     async function sendConsulenteEmail() {
-      const month = document.getElementById("expMonth").value || "all";
+      const month = document.getElementById("expMonth").value;
+      if (!month) { showAlert("expAlert", "Seleziona prima il mese da inviare.", false); return; }
       const data = await (await fetch(SCRIPT_URL, {
         method: "POST",
         body: JSON.stringify({ action: "send_report_email", adminKey, monthFilter: month, subject: `Unoerre S.r.l. — Foglio presenze ${month}`, body: `Buongiorno,\n\nin allegato il foglio presenze di Unoerre S.r.l. relativo a ${month}.\n\nCordiali saluti,\nAmministrazione Unoerre S.r.l.` })
