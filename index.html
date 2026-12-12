@@ -1,37 +1,224 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>UNOERRE Presenze</title>
-  
-  <!-- Icona e PWA Meta -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231F3A52'/><path d='M30 25h12v32c0 6 5 10 11 10s11-4 11-10V25h12v32c0 12-10 21-23 21S30 69 30 57V25z' fill='%232563EB'/><path d='M50 25h18c7 0 12 5 12 11s-5 11-12 11H50V25z M66 42c3 0 5-2 5-5s-2-5-5-5h-6v10H66z' fill='%2300D2C4'/></svg>">
-  <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231F3A52'/><path d='M30 25h12v32c0 6 5 10 11 10s11-4 11-10V25h12v32c0 12-10 21-23 21S30 69 30 57V25z' fill='%232563EB'/><path d='M50 25h18c7 0 12 5 12 11s-5 11-12 11H50V25z M66 42c3 0 5-2 5-5s-2-5-5-5h-6v10H66z' fill='%2300D2C4'/></svg>">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: #F8FAFC;
-    }
-    .custom-shadow {
-      box-shadow: 0 4px 20px -2px rgba(31, 58, 82, 0.08), 0 2px 8px -1px rgba(31, 58, 82, 0.04);
-    }
-  </style>
-</head>
-<body class="min-h-screen text-slate-800 antialiased flex flex-col pb-8">
-
-  <!-- Configurazione URL Apps Script -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Presenze Unoerre" />
+  <title>Unoerre S.r.l. — Presenze e Straordinari</title>
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwCUl2LqvRqGeh6nYnY7ey-oUzKJMRkXlNuBkSz_5TssSrTagftFNE3b9qXdCcMWtqnqw/exec";
-    
-    // Lista esatta dipendenti UNOERRE
+  </script>
+  <style>
+    :root {
+      --bg: #f3f5f8; --card: #ffffff; --primary: #1b3650; --text: #18222f;
+      --muted: #64748b; --border: #dce3ec; --ok-bg: #e6f6ec; --ok-text: #166534;
+      --err-bg: #fdeaea; --err-text: #b91c1c; --wait-bg: #fef3c7; --wait-text: #92400e;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px 14px 48px; }
+    .container { max-width: 520px; margin: 0 auto; }
+    .header-card {
+      background: var(--primary); color: #fff; border-radius: 16px; padding: 18px;
+      margin-bottom: 14px; box-shadow: 0 4px 14px rgba(27,54,80,0.14);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .brand { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; opacity: 0.85; }
+    .badge-role { background: rgba(255,255,255,0.16); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .header-card h1 { margin: 0; font-size: 20px; line-height: 1.25; }
+    .header-card p { margin: 6px 0 0; font-size: 13px; opacity: 0.85; }
+    .card {
+      background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 14px;
+      border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 17px; color: var(--primary); }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+    input[type="text"], input[type="number"], input[type="date"], input[type="password"], input[type="month"], select {
+      width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 15px; background: #fff; color: var(--text); margin-bottom: 12px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .type-btn {
+      padding: 11px 8px; border-radius: 10px; border: 1px solid var(--border); background: #fff;
+      font-weight: 600; font-size: 13px; color: var(--text); cursor: pointer; text-align: center;
+    }
+    .type-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      padding: 7px 11px; border-radius: 8px; border: 1px solid var(--border); background: #f8fafc;
+      font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .btn-primary {
+      width: 100%; padding: 13px; border: none; border-radius: 12px; background: var(--primary);
+      color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-secondary {
+      padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: #f8fafc;
+      color: var(--primary); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .alert {
+      margin-top: 12px; padding: 11px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; display: none;
+    }
+    .alert.ok { display: block; background: var(--ok-bg); color: var(--ok-text); }
+    .alert.err { display: block; background: var(--err-bg); color: var(--err-text); }
+    .history-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .history-header select { margin-bottom: 0; width: auto; flex: 1; padding: 8px 10px; font-size: 14px; }
+    .item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 9px; background: #fcfdff; }
+    .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .item-title { font-weight: 700; font-size: 14px; }
+    .item-val { font-weight: 800; font-size: 15px; color: var(--primary); margin-top: 3px; }
+    .item-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .pill { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .pill.wait { background: var(--wait-bg); color: var(--wait-text); }
+    .pill.ok { background: var(--ok-bg); color: var(--ok-text); }
+    .pill.rej { background: var(--err-bg); color: var(--err-text); }
+    .admin-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .btn-approve { flex: 1; padding: 8px; border: none; border-radius: 8px; background: #16a34a; color: #fff; font-weight: 700; cursor: pointer; }
+    .btn-reject { flex: 1; padding: 8px; border: none; border-radius: 8px; background: #dc2626; color: #fff; font-weight: 700; cursor: pointer; }
+    .sync-note { font-size: 11px; color: var(--muted); text-align: right; margin-top: 4px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="empView" class="hidden">
+      <div class="header-card">
+        <div class="header-top">
+          <span class="brand">UNOERRE SRL</span>
+          <span class="badge-role" id="empBadge">Dipendente</span>
+        </div>
+        <h1 id="empTitle">Segnalazione Presenze</h1>
+        <p>Inserisci straordinari, permessi o assenze. L'elenco si aggiorna in automatico.</p>
+      </div>
+      <div class="card">
+        <label for="empDate">Data</label>
+        <input type="date" id="empDate" />
+        <label>Tipo di segnalazione</label>
+        <div class="grid-2" id="typeButtons">
+          <button type="button" class="type-btn active" data-type="Straordinario" data-code="">Straordinario</button>
+          <button type="button" class="type-btn" data-type="Permesso" data-code="">Permesso (P)</button>
+          <button type="button" class="type-btn" data-type="Ferie" data-code="FE">Ferie (FE)</button>
+          <button type="button" class="type-btn" data-type="Malattia" data-code="M">Malattia (M)</button>
+          <button type="button" class="type-btn" data-type="Assenza" data-code="AI">Assenza (AI)</button>
+          <button type="button" class="type-btn" data-type="Legge 104" data-code="L">Legge 104 (L)</button>
+        </div>
+        <div id="hoursBox">
+          <label for="empHours">Ore (es. +1, +1.5, -1, -2)</label>
+          <div class="chips">
+            <button type="button" class="chip" onclick="setHours('+0.5')">+0,5h</button>
+            <button type="button" class="chip" onclick="setHours('+1')">+1h</button>
+            <button type="button" class="chip" onclick="setHours('+1.5')">+1,5h</button>
+            <button type="button" class="chip" onclick="setHours('+2')">+2h</button>
+            <button type="button" class="chip" onclick="setHours('-1')">-1h</button>
+            <button type="button" class="chip" onclick="setHours('-2')">-2h</button>
+          </div>
+          <input type="text" id="empHours" placeholder="Es. +1.5 oppure -2" inputmode="decimal" />
+        </div>
+        <div id="certBox" class="hidden">
+          <label for="empCert">Allega certificato medico (opzionale)</label>
+          <input type="file" id="empCert" accept="image/*,.pdf" style="margin-bottom:12px;" />
+        </div>
+        <label for="empNote">Note o numero protocollo malattia (opzionale)</label>
+        <input type="text" id="empNote" placeholder="Es. straordinario fine turno o n. certificato" />
+        <button type="button" class="btn-primary" id="btnSendEmp" onclick="submitEmployeeEntry()">Invia segnalazione</button>
+        <div id="empAlert" class="alert"></div>
+      </div>
+      <div class="card">
+        <h2>Il mio storico</h2>
+        <div class="history-header">
+          <select id="empMonthFilter" onchange="renderEmployeeHistory()">
+            <option value="all">Tutti i mesi</option>
+          </select>
+          <button type="button" class="btn-secondary" onclick="loadEmployeeHistory(true)">Aggiorna</button>
+        </div>
+        <div id="empHistoryList">Caricamento...</div>
+        <div class="sync-note" id="empSyncNote">Aggiornamento automatico attivo</div>
+      </div>
+    </div>
+
+    <div id="adminView" class="hidden">
+      <div class="header-card">
+        <div class="header-top">
+          <span class="brand">UNOERRE SRL</span>
+          <span class="badge-role">Amministratore</span>
+        </div>
+        <h1>Panoramica Presenze & Approvazioni</h1>
+        <p>Approva o rifiuta richieste e genera link personali per i dipendenti</p>
+      </div>
+      <div class="card" id="adminLoginCard">
+        <label for="adminKeyInput">Chiave Amministratore</label>
+        <input type="password" id="adminKeyInput" placeholder="Inserisci ADMIN_KEY (lascia vuoto se non impostata)" />
+        <button type="button" class="btn-primary" onclick="unlockAdmin()">Accedi al pannello</button>
+      </div>
+      <div id="adminContent" class="hidden">
+        <div class="card">
+          <h2>Genera nuovo link per dipendente</h2>
+          <label for="tokenEmpSelect">Seleziona dipendente</label>
+          <select id="tokenEmpSelect"></select>
+          <button type="button" class="btn-primary" onclick="generateEmployeeLink()">Genera link personale</button>
+          <div id="linkResultBox" class="hidden" style="margin-top:12px;">
+            <input type="text" id="generatedLinkInput" readonly />
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn-secondary" style="flex:1;" onclick="copyGeneratedLink()">Copia link</button>
+              <button type="button" class="btn-primary" style="flex:1;" onclick="shareLinkWhatsApp()">Invia su WhatsApp</button>
+            </div>
+          </div>
+          <div id="tokenAlert" class="alert"></div>
+        </div>
+        <div class="card">
+          <h2>Inserimento manuale dipendente e KM</h2>
+          <label for="manEmpSelect">Dipendente</label>
+          <select id="manEmpSelect"></select>
+          <label for="manDate">Data</label>
+          <input type="date" id="manDate" />
+          <label for="manType">Tipo voce</label>
+          <select id="manType">
+            <option value="Straordinario">Straordinario</option>
+            <option value="Permesso">Permesso</option>
+            <option value="Ferie">Ferie (FE)</option>
+            <option value="Malattia">Malattia (M)</option>
+            <option value="Assenza">Assenza (AI)</option>
+            <option value="Legge 104">Legge 104 (L)</option>
+            <option value="KM">Solo KM</option>
+          </select>
+          <label for="manOre">Ore o Codice (es. 1.5, -2, FE)</label>
+          <input type="text" id="manOre" placeholder="Es. 1.5" />
+          <label for="manKm">KM (opzionale)</label>
+          <input type="number" step="0.1" id="manKm" placeholder="Es. 120" />
+          <button type="button" class="btn-primary" onclick="submitAdminManual()">Salva voce approvata</button>
+          <div id="manAlert" class="alert"></div>
+        </div>
+        <div class="card">
+          <h2>Esporta Excel / Invia al Consulente</h2>
+          <label for="expMonth">Mese (AAAA-MM)</label>
+          <input type="month" id="expMonth" />
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn-secondary" style="flex:1;" onclick="downloadXlsx()">Scarica XLSX</button>
+            <button type="button" class="btn-primary" style="flex:1;" onclick="sendConsulenteEmail()">Invia Email Consulente</button>
+          </div>
+          <div id="expAlert" class="alert"></div>
+        </div>
+        <div class="card">
+          <h2>Segnalazioni dipendenti</h2>
+          <div class="history-header">
+            <select id="adminStateFilter" onchange="renderAdminRecords()">
+              <option value="in attesa">Solo in attesa</option>
+              <option value="all">Tutte le voci</option>
+              <option value="approvato">Approvate</option>
+              <option value="rifiutato">Rifiutate</option>
+            </select>
+            <button type="button" class="btn-secondary" onclick="loadAdminRecords(true)">Aggiorna</button>
+          </div>
+          <div id="adminRecordsList">Caricamento...</div>
+          <div class="sync-note" id="adminSyncNote">Aggiornamento automatico attivo</div>
+        </div>
+      </div>
+    </div>
+  </div>
+<script>
     const EMPLOYEES = [
       "Fantaccini Edy",
       "Dondiego Rosaria",
@@ -43,919 +230,288 @@
       "Trimi Nefize",
       "Vangjeli Marsida"
     ];
-  </script>
+    const params = new URLSearchParams(window.location.search);
+    const isAdminMode = params.get("admin") === "1";
 
-  <!-- HEADER CON NUOVO LOGO -->
-  <header class="bg-[#1F3A52] text-white py-4 px-4 shadow-md sticky top-0 z-50">
-    <div class="max-w-4xl mx-auto flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-12 h-12 bg-[#172E43] rounded-xl flex items-center justify-center p-1 border border-slate-700/50 shadow-inner">
-          <svg viewBox="0 0 100 100" class="w-full h-full">
-            <defs>
-              <linearGradient id="gBlue" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#3B82F6"/>
-                <stop offset="100%" stop-color="#1D4ED8"/>
-              </linearGradient>
-              <linearGradient id="gTeal" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#00D2C4"/>
-                <stop offset="100%" stop-color="#0284C7"/>
-              </linearGradient>
-            </defs>
-            <rect width="100" height="100" rx="22" fill="#1F3A52" />
-            <path d="M26 24h13v34c0 7 5 11 11 11s11-4 11-11V24h13v34c0 14-11 23-24 23s-24-9-24-23V24z" fill="url(#gBlue)" />
-            <path d="M48 24h18c8 0 14 5 14 12s-6 12-14 12H48V24z M64 42c4 0 6-2 6-6s-2-6-6-6h-8v12H64z" fill="url(#gTeal)" />
-            <path d="M26 24l5-4h8l-5 4z" fill="#60A5FA" opacity="0.8"/>
-            <path d="M60 46l12 16h-13l-9-12z" fill="url(#gTeal)"/>
-          </svg>
-        </div>
-        <div>
-          <h1 class="text-base font-bold tracking-tight leading-none">UNOERRE</h1>
-          <span class="text-xs text-[#00D2C4] font-medium tracking-wider uppercase">Gestione Presenze</span>
-        </div>
-      </div>
-      <div id="headerBadge" class="hidden text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-full font-semibold">
-        Admin
-      </div>
-    </div>
-  </header>
+    let currentDip = (params.get("dip") || localStorage.getItem("unoerre_dip") || "").trim();
+    let currentToken = (params.get("token") || localStorage.getItem("unoerre_token") || "").trim();
+    if (params.get("dip")) localStorage.setItem("unoerre_dip", currentDip);
+    if (params.get("token")) localStorage.setItem("unoerre_token", currentToken);
 
-  <main class="max-w-4xl mx-auto w-full px-4 mt-6 flex-grow">
+    let deviceId = localStorage.getItem("unoerre_device_id");
+    if (!deviceId) {
+      deviceId = "DEV-" + Math.random().toString(36).substring(2, 10).toUpperCase() + Date.now().toString(36).toUpperCase();
+      localStorage.setItem("unoerre_device_id", deviceId);
+    }
+    if (!isAdminMode && currentDip && currentToken && (!params.get("dip") || !params.get("token"))) {
+      window.history.replaceState({}, "", `${window.location.pathname}?dip=${encodeURIComponent(currentDip)}&token=${encodeURIComponent(currentToken)}`);
+    }
 
-    <!-- SEZIONE 2: VISTA DIPENDENTE -->
-    <div id="employeeSection" class="hidden space-y-6">
-      <div class="bg-white p-5 rounded-2xl custom-shadow border border-slate-100">
-        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2 mb-4">
-          <svg class="w-5 h-5 text-[#2563EB]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-          Invia Giustificativo / Ore
-        </h2>
+    let selectedType = "Straordinario", selectedCode = "", empRecordsCache = [], adminRecordsCache = [];
+    let adminKey = localStorage.getItem("unoerre_admin_key") || "";
 
-        <form id="empForm" onsubmit="handleEmployeeSubmit(event)" class="space-y-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1">DIPENDENTE</label>
-            <input type="text" id="empNameDisplay" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-800 font-medium" readonly>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-500 mb-1">DATA</label>
-              <input type="date" id="empDate" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-[#2563EB] focus:border-[#2563EB]" required>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-500 mb-1">TIPOLOGIA</label>
-              <select id="empType" onchange="toggleEmpFields()" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-[#2563EB] focus:border-[#2563EB]" required>
-                <option value="Straordinario">Straordinario</option>
-                <option value="Permesso">Permesso (-)</option>
-                <option value="Ferie">Ferie (FE)</option>
-                <option value="Malattia">Malattia (M)</option>
-                <option value="Maternità">Maternità (MA)</option>
-                <option value="Assenza Ingiustificata">Assenza Ingiustificata (AI)</option>
-                <option value="Seggio Elettorale">Seggio Elettorale (SE)</option>
-                <option value="Legge 104">Legge 104 (L)</option>
-              </select>
-            </div>
-          </div>
-
-          <div id="empHoursContainer">
-            <label class="block text-xs font-semibold text-slate-500 mb-1 flex justify-between">
-              <span>ORE / GIORNO</span>
-              <span id="hoursSignNote" class="text-slate-400 font-normal"></span>
-            </label>
-            <input type="text" id="empHours" oninput="validateHoursInput(this)" class="w-full border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-[#2563EB] focus:border-[#2563EB] font-mono text-lg" placeholder="Es: 1 o 1,5 o 2">
-            
-            <div id="empQuickHours" class="flex gap-2 mt-2">
-              <button type="button" onclick="setQuickHours(1)" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-1.5 rounded-lg text-xs font-medium">+1h</button>
-              <button type="button" onclick="setQuickHours(2)" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-1.5 rounded-lg text-xs font-medium">+2h</button>
-              <button type="button" onclick="setQuickHours(-1)" class="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 py-1.5 rounded-lg text-xs font-medium">-1h</button>
-              <button type="button" onclick="setQuickHours(-2)" class="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 py-1.5 rounded-lg text-xs font-medium">-2h</button>
-            </div>
-          </div>
-
-          <div id="empKmContainer">
-            <label class="block text-xs font-semibold text-slate-500 mb-1">KM TRASFERTA (Opzionale)</label>
-            <input type="number" id="empKm" step="0.1" min="0" class="w-full border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-[#2563EB]" placeholder="Es: 15.5">
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1">CERTIFICATO / RICEVUTA (Opzionale)</label>
-            <input type="file" id="empFile" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1">NOTE / DETTAGLI</label>
-            <textarea id="empNotes" rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563EB]" placeholder="Eventuali annotazioni..."></textarea>
-          </div>
-
-          <button type="submit" id="empSubmitBtn" class="w-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white py-3.5 rounded-xl font-bold transition-all shadow-sm flex items-center justify-center gap-2">
-            Invia Segnalazione
-          </button>
-        </form>
-      </div>
-
-      <div class="bg-white p-5 rounded-2xl custom-shadow border border-slate-100">
-        <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-3">Le tue ultime segnalazioni</h3>
-        <div id="empHistoryList" class="space-y-3">
-          <div class="text-center py-6 text-slate-400 text-sm">Caricamento storico...</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- SEZIONE 3: PANNELLO AMMINISTRATORE -->
-    <div id="adminSection" class="hidden space-y-6">
-      
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <button onclick="loadAdminData()" class="bg-[#1F3A52] text-white p-4 rounded-2xl custom-shadow flex flex-col items-center justify-center text-center gap-1 hover:opacity-95">
-          <svg class="w-6 h-6 text-[#00D2C4]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-          <span class="text-xs font-bold mt-1">Registrazioni</span>
-        </button>
-        <button onclick="openManualInsertModal()" class="bg-white text-slate-700 p-4 rounded-2xl custom-shadow border border-slate-100 flex flex-col items-center justify-center text-center gap-1 hover:bg-slate-50">
-          <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-          <span class="text-xs font-bold text-slate-800 mt-1">Inserisci Ore</span>
-        </button>
-        <button onclick="openExportModal()" class="bg-white text-slate-700 p-4 rounded-2xl custom-shadow border border-slate-100 flex flex-col items-center justify-center text-center gap-1 hover:bg-slate-50">
-          <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-          <span class="text-xs font-bold text-slate-800 mt-1">Esporta Excel</span>
-        </button>
-        <button onclick="openTokenManager()" class="bg-white text-slate-700 p-4 rounded-2xl custom-shadow border border-slate-100 flex flex-col items-center justify-center text-center gap-1 hover:bg-slate-50">
-          <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
-          <span class="text-xs font-bold text-slate-800 mt-1">Gestione Link</span>
-        </button>
-      </div>
-
-      <div class="bg-white p-4 rounded-2xl custom-shadow border border-slate-100 space-y-3">
-        <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider">Filtra Segnalazioni</h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <select id="filterEmp" onchange="loadAdminData()" class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:ring-2 focus:ring-[#1F3A52]">
-            <option value="">Tutti i Dipendenti</option>
-          </select>
-          <select id="filterMonth" onchange="loadAdminData()" class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:ring-2 focus:ring-[#1F3A52]">
-            <option value="">Tutti i Mesi</option>
-            <option value="01">Gennaio</option>
-            <option value="02">Febbraio</option>
-            <option value="03">Marzo</option>
-            <option value="04">Aprile</option>
-            <option value="05">Maggio</option>
-            <option value="06">Giugno</option>
-            <option value="07">Luglio</option>
-            <option value="08">Agosto</option>
-            <option value="09">Settembre</option>
-            <option value="10">Ottobre</option>
-            <option value="11">Novembre</option>
-            <option value="12">Dicembre</option>
-          </select>
-          <select id="filterStatus" onchange="loadAdminData()" class="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:ring-2 focus:ring-[#1F3A52]">
-            <option value="">Tutti gli Stati</option>
-            <option value="In attesa">In attesa</option>
-            <option value="Approvato">Approvato</option>
-            <option value="Rifiutato">Rifiutato</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-2xl custom-shadow border border-slate-100 overflow-hidden">
-        <div class="p-4 bg-slate-50 border-b border-slate-100 flex justify-between items-center">
-          <h3 class="font-bold text-slate-800 text-sm">Richieste e Segnalazioni</h3>
-          <span id="adminRecordsCount" class="text-xs bg-slate-200 text-slate-700 px-2.5 py-1 rounded-full font-semibold">0 voci</span>
-        </div>
-        <div id="adminHistoryList" class="divide-y divide-slate-100 max-h-[600px] overflow-y-auto">
-          <div class="text-center py-10 text-slate-400">Caricamento dati...</div>
-        </div>
-      </div>
-    </div>
-
-  </main>
-
-  <!-- MODALE: INSERIMENTO MANUALE ADMIN -->
-  <div id="manualInsertModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-      <div class="flex justify-between items-center border-b pb-3">
-        <h3 class="text-lg font-bold text-slate-800">Inserimento Manuale Admin</h3>
-        <button onclick="closeManualInsertModal()" class="text-slate-400 hover:text-slate-600">&times;</button>
-      </div>
-      <form onsubmit="handleManualInsert(event)" class="space-y-3">
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 mb-1">DIPENDENTE</label>
-          <select id="manEmp" class="w-full border border-slate-200 rounded-xl px-3 py-2.5" required></select>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1">DATA</label>
-            <input type="date" id="manDate" class="w-full border border-slate-200 rounded-xl px-3 py-2.5" required>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1">TIPOLOGIA</label>
-            <select id="manType" onchange="toggleManFields()" class="w-full border border-slate-200 rounded-xl px-3 py-2.5" required>
-              <option value="Straordinario">Straordinario</option>
-              <option value="Permesso">Permesso (-)</option>
-              <option value="Ferie">Ferie (FE)</option>
-              <option value="Malattia">Malattia (M)</option>
-              <option value="Maternità">Maternità (MA)</option>
-              <option value="Assenza Ingiustificata">Assenza Ingiustificata (AI)</option>
-              <option value="Seggio Elettorale">Seggio Elettorale (SE)</option>
-              <option value="Legge 104">Legge 104 (L)</option>
-            </select>
-          </div>
-        </div>
-        <div id="manHoursContainer">
-          <label class="block text-xs font-semibold text-slate-500 mb-1">ORE / CODICE</label>
-          <input type="text" id="manHours" class="w-full border border-slate-200 rounded-xl px-3 py-2" placeholder="Es: 1 o 1,5 o 2">
-        </div>
-        <div id="manKmContainer">
-          <label class="block text-xs font-semibold text-slate-500 mb-1">KM TRASFERTA</label>
-          <input type="number" id="manKm" step="0.1" class="w-full border border-slate-200 rounded-xl px-3 py-2" placeholder="Es: 20">
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 mb-1">NOTE</label>
-          <textarea id="manNotes" rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></textarea>
-        </div>
-        <button type="submit" class="w-full bg-[#1F3A52] hover:bg-[#172E43] text-white py-3 rounded-xl font-bold">
-          Salva nel Foglio
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODALE: ESPORTAZIONE EXCEL -->
-  <div id="exportModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-      <div class="flex justify-between items-center border-b pb-3">
-        <h3 class="text-lg font-bold text-slate-800">Esportazione Foglio Presenze</h3>
-        <button onclick="closeExportModal()" class="text-slate-400 hover:text-slate-600">&times;</button>
-      </div>
-      <div class="space-y-4">
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1">MESE</label>
-            <select id="expMonth" class="w-full border border-slate-200 rounded-xl px-3 py-2.5">
-              <option value="1">Gennaio</option>
-              <option value="2">Febbraio</option>
-              <option value="3">Marzo</option>
-              <option value="4">Aprile</option>
-              <option value="5">Maggio</option>
-              <option value="6">Giugno</option>
-              <option value="7">Luglio</option>
-              <option value="8">Agosto</option>
-              <option value="9">Settembre</option>
-              <option value="10">Ottobre</option>
-              <option value="11">Novembre</option>
-              <option value="12">Dicembre</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1">ANNO</label>
-            <select id="expYear" class="w-full border border-slate-200 rounded-xl px-3 py-2.5">
-              <option value="2024">2024</option>
-              <option value="2025">2025</option>
-              <option value="2026" selected>2026</option>
-              <option value="2027">2027</option>
-            </select>
-          </div>
-        </div>
-        <div class="flex flex-col gap-2 pt-2">
-          <button onclick="runExport('download')" id="btnExpDl" class="w-full bg-[#1F3A52] hover:bg-[#172E43] text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2">
-            Scarica File Excel (.xlsx)
-          </button>
-          <button onclick="runExport('email')" id="btnExpEmail" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2">
-            Invia Email al Consulente
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODALE: GESTIONE TOKEN / GENERATORE LINK -->
-  <div id="tokenModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
-      <div class="flex justify-between items-center border-b pb-3 flex-shrink-0">
-        <h3 class="text-lg font-bold text-slate-800">Generatore Link Dipendenti</h3>
-        <button onclick="closeTokenManager()" class="text-slate-400 hover:text-slate-600">&times;</button>
-      </div>
-      <div class="flex-grow overflow-y-auto space-y-4 pr-1">
-        <div class="bg-slate-50 p-3 rounded-xl space-y-2">
-          <label class="block text-xs font-semibold text-slate-600">GENERA NUOVO LINK</label>
-          <div class="flex gap-2">
-            <select id="tokenEmpSelect" class="flex-grow border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white"></select>
-            <button onclick="generateTokenLink()" class="bg-[#1F3A52] text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-[#172E43]">
-              Genera
-            </button>
-          </div>
-        </div>
-        <div class="space-y-2">
-          <h4 class="text-xs font-bold text-slate-500 uppercase">Link e Token Attivi</h4>
-          <div id="tokensList" class="divide-y divide-slate-100 text-sm">
-            <div class="text-center py-4 text-slate-400">Nessun token presente</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- NOTIFICHE TOAST -->
-  <div id="toast" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50 hidden px-4 py-3 rounded-xl shadow-lg text-sm font-semibold flex items-center gap-2 transition-all"></div>
-
-  <!-- LOGICHE JAVASCRIPT -->
-  <script>
-    let currentMode = "employee";
-    let currentEmployee = "";
-    let currentToken = "";
-    let adminKey = "";
-    let cachedAdminRecords = [];
+    function todayIso() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+    function formatDisplayDate(val) {
+      if (!val) return "";
+      const s = String(val).trim();
+      const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (iso) return `${iso[3]}-${iso[2]}-${iso[1]}`;
+      const d = new Date(s);
+      return !isNaN(d.getTime()) ? `${String(d.getDate()).padStart(2, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${d.getFullYear()}` : s;
+    }
+    function showAlert(id, msg, isOk) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.className = "alert " + (isOk ? "ok" : "err");
+    }
+    function setHours(val) { document.getElementById("empHours").value = val; }
 
     window.addEventListener("DOMContentLoaded", () => {
-      const todayIso = new Date().toISOString().split("T")[0];
-      document.getElementById("empDate").value = todayIso;
-      document.getElementById("manDate").value = todayIso;
-      document.getElementById("expMonth").value = new Date().getMonth() + 1;
-
-      populateEmployeeSelects();
-
-      const urlParams = new URLSearchParams(window.location.search);
-      const dipParam = urlParams.get("dip");
-      const tokenParam = urlParams.get("token");
-      const isAdmin = urlParams.get("admin") === "1";
-
-      if (isAdmin) {
-        currentMode = "admin";
-        showAdminPanel();
-      } else if (dipParam && tokenParam) {
-        currentMode = "employee";
-        currentEmployee = dipParam;
-        currentToken = tokenParam;
-        document.getElementById("empNameDisplay").value = currentEmployee;
-        document.getElementById("employeeSection").classList.remove("hidden");
-        toggleEmpFields();
-        loadEmployeeHistory();
+      if (isAdminMode) {
+        document.getElementById("adminView").classList.remove("hidden");
+        populateEmployeeSelects();
+        document.getElementById("manDate").value = todayIso();
+        const now = new Date();
+        document.getElementById("expMonth").value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+        if (isAdminMode || localStorage.getItem("unoerre_admin_unlocked") === "1") {
+          unlockAdmin();
+        }
+        setInterval(() => {
+          if (!document.hidden && !document.getElementById("adminContent").classList.contains("hidden")) loadAdminRecords(false);
+        }, 30000);
       } else {
-        showToast("Link non valido. Usa il link personale inviato dall'amministratore.", "error");
+        document.getElementById("empView").classList.remove("hidden");
+        document.getElementById("empDate").value = todayIso();
+        if (currentDip) {
+          document.getElementById("empBadge").textContent = currentDip;
+          document.getElementById("empTitle").textContent = currentDip;
+        }
+        setupTypeButtons();
+        loadEmployeeHistory(false);
+        setInterval(() => { if (!document.hidden) loadEmployeeHistory(false); }, 30000);
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) loadEmployeeHistory(false); });
       }
     });
 
-    function populateEmployeeSelects() {
-      const manEmp = document.getElementById("manEmp");
-      const tokenEmp = document.getElementById("tokenEmpSelect");
-      const filterEmp = document.getElementById("filterEmp");
-
-      manEmp.innerHTML = "";
-      tokenEmp.innerHTML = "";
-      filterEmp.innerHTML = '<option value="">Tutti i Dipendenti</option>';
-
-      EMPLOYEES.forEach(emp => {
-        manEmp.appendChild(new Option(emp, emp));
-        tokenEmp.appendChild(new Option(emp, emp));
-        filterEmp.appendChild(new Option(emp, emp));
+    function setupTypeButtons() {
+      document.querySelectorAll("#typeButtons .type-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#typeButtons .type-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          selectedType = btn.dataset.type;
+          selectedCode = btn.dataset.code || "";
+          const needsHours = (selectedType === "Straordinario" || selectedType === "Permesso");
+          document.getElementById("hoursBox").classList.toggle("hidden", !needsHours);
+          document.getElementById("certBox").classList.toggle("hidden", selectedType !== "Malattia");
+        });
       });
     }
 
-    function toggleEmpFields() {
-      const type = document.getElementById("empType").value;
-      const hoursContainer = document.getElementById("empHoursContainer");
-      const hoursInput = document.getElementById("empHours");
-      const hoursSignNote = document.getElementById("hoursSignNote");
-      const kmContainer = document.getElementById("empKmContainer");
-      const quickHours = document.getElementById("empQuickHours");
-
-      if (type === "Permesso") {
-        hoursContainer.classList.remove("hidden");
-        quickHours.classList.remove("hidden");
-        hoursInput.placeholder = "Es: 1 o 1,5 o 2";
-        hoursSignNote.textContent = "Verrà salvato con segno -";
-        kmContainer.classList.add("hidden");
-      } else if (type === "Straordinario") {
-        hoursContainer.classList.remove("hidden");
-        quickHours.classList.remove("hidden");
-        hoursInput.placeholder = "Es: 1 o 1,5 o 2";
-        hoursSignNote.textContent = "Segno + automatico";
-        kmContainer.classList.remove("hidden");
-      } else {
-        hoursContainer.classList.remove("hidden");
-        quickHours.classList.add("hidden");
-        hoursInput.value = getCodeForType(type);
-        hoursSignNote.textContent = "Codice giornata";
-        kmContainer.classList.add("hidden");
-      }
-    }
-
-    function toggleManFields() {
-      const type = document.getElementById("manType").value;
-      const hoursContainer = document.getElementById("manHoursContainer");
-      const hoursInput = document.getElementById("manHours");
-      const kmContainer = document.getElementById("manKmContainer");
-
-      if (type === "Permesso" || type === "Straordinario") {
-        hoursContainer.classList.remove("hidden");
-        hoursInput.value = "";
-        hoursInput.placeholder = "Es: 1.5";
-        if (type === "Straordinario") kmContainer.classList.remove("hidden");
-        else kmContainer.classList.add("hidden");
-      } else {
-        hoursContainer.classList.remove("hidden");
-        hoursInput.value = getCodeForType(type);
-        kmContainer.classList.add("hidden");
-      }
-    }
-
-    function getCodeForType(type) {
-      switch (type) {
-        case "Ferie": return "FE";
-        case "Malattia": return "M";
-        case "Maternità": return "MA";
-        case "Assenza Ingiustificata": return "AI";
-        case "Seggio Elettorale": return "SE";
-        case "Legge 104": return "L";
-        default: return "";
-      }
-    }
-
-    function setQuickHours(h) {
-      const hoursInput = document.getElementById("empHours");
-      const type = document.getElementById("empType").value;
-      if (type === "Permesso") {
-        hoursInput.value = Math.abs(h);
-      } else {
-        hoursInput.value = h > 0 ? `+${h}` : h;
-      }
-    }
-
-    function validateHoursInput(input) {
-      input.value = input.value.replace(/[^0-9,\.\+\-]/g, "");
-    }
-
-    function normalizeHours(val, type) {
-      let cleaned = String(val || "").trim().replace(/\s+/g, "").replace(",", ".");
-      if (!cleaned) return "";
-      const num = Number(cleaned);
-      if (isNaN(num) || !isFinite(num)) return cleaned;
-
-      if (type === "Permesso") {
-        return `-${Math.abs(num)}`.replace(".", ",");
-      } else if (type === "Straordinario") {
-        return `+${Math.abs(num)}`.replace(".", ",");
-      }
-      return cleaned.replace(".", ",");
-    }
-
-    function formatDateDMY(dateStr) {
-      if (!dateStr) return "";
-      if (/^\d{2}-\d{2}-\d{4}$/.test(dateStr)) return dateStr;
-      const parts = dateStr.split("-");
-      if (parts.length === 3) {
-        if (parts[0].length === 4) {
-          return `${parts[2].padStart(2, "0")}-${parts[1].padStart(2, "0")}-${parts[0]}`;
-        }
-      }
-      return dateStr;
-    }
-
-    function showAdminPanel() {
-      document.getElementById("headerBadge").classList.remove("hidden");
-      document.getElementById("adminSection").classList.remove("hidden");
-      loadAdminData();
-    }
-
-    function loadEmployeeHistory() {
-      const listDiv = document.getElementById("empHistoryList");
-      fetch(`${SCRIPT_URL}?action=getHistory&dip=${encodeURIComponent(currentEmployee)}&token=${encodeURIComponent(currentToken)}`)
-        .then(r => r.json())
-        .then(data => {
-          if (data.status === "error") {
-            listDiv.innerHTML = `<div class="text-center py-4 text-rose-500 text-sm">${data.message}</div>`;
-            return;
-          }
-          const records = data.records || [];
-          if (!records.length) {
-            listDiv.innerHTML = `<div class="text-center py-6 text-slate-400 text-sm">Nessuna segnalazione recente</div>`;
-            return;
-          }
-          renderEmployeeHistory(records, listDiv);
-        })
-        .catch(() => {
-          listDiv.innerHTML = `<div class="text-center py-4 text-slate-400 text-sm">Impossibile caricare lo storico</div>`;
-        });
-    }
-
-    function renderEmployeeHistory(records, container) {
-      container.innerHTML = records.map(r => {
-        const badgeColor = r.Stato === "Approvato" ? "bg-emerald-50 text-emerald-700 border-emerald-200" :
-                           r.Stato === "Rifiutato" ? "bg-rose-50 text-rose-700 border-rose-200" :
-                           "bg-amber-50 text-amber-700 border-amber-200";
-        
-        const dataFormatted = formatDateDMY(r.Data);
-        return `
-          <div class="border border-slate-100 rounded-xl p-3 bg-slate-50 flex flex-col gap-2">
-            <div class="flex justify-between items-start">
-              <div>
-                <span class="text-xs font-semibold text-slate-500">${dataFormatted}</span>
-                <h4 class="font-bold text-slate-800 text-sm mt-0.5">${r.Tipo_Eccezione}</h4>
-              </div>
-              <span class="text-xs border px-2 py-0.5 rounded-full font-medium ${badgeColor}">${r.Stato}</span>
-            </div>
-            <div class="text-xs text-slate-600 flex flex-wrap gap-x-4 gap-y-1 mt-1">
-              <span>Ore/Codice: <strong class="text-slate-800 font-mono">${r.Codice_o_Ore}</strong></span>
-              ${r.Km ? `<span>Km: <strong class="text-slate-800">${r.Km}</strong></span>` : ""}
-              ${r.Note ? `<span class="w-full text-slate-500 italic">Note: "${r.Note}"</span>` : ""}
-            </div>
-            ${r.Stato === "Approvato" ? `
-              <button onclick="shareOnWhatsApp('${r.Data}', '${r.Tipo_Eccezione}', '${r.Codice_o_Ore}', '${r.Note || ""}', '${r.Certificato_URL || ""}')" class="mt-2 inline-flex items-center justify-center gap-1.5 self-start text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg border border-emerald-200 transition-colors">
-                Invia su WhatsApp
-              </button>
-            ` : ""}
-          </div>
-        `;
-      }).join("");
-    }
-
-    function shareOnWhatsApp(date, type, hours, notes, certUrl) {
-      const formattedDate = formatDateDMY(date);
-      let text = `*UNOERRE PRESENZE - Giustificativo*\n`;
-      text += `• Dipendente: ${currentEmployee}\n`;
-      text += `• Data: ${formattedDate}\n`;
-      text += `• Tipo: ${type}\n`;
-      text += `• Ore/Codice: ${hours}\n`;
-      if (notes) text += `• Note: ${notes}\n`;
-      if (certUrl) text += `• Certificato: ${certUrl}\n`;
-      text += `_Inviato tramite app presenze_`;
-
-      const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
-      window.open(url, "_blank");
-    }
-
-    function handleEmployeeSubmit(e) {
-      e.preventDefault();
-      const submitBtn = document.getElementById("empSubmitBtn");
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = `Invio in corso...`;
-
-      const fileInput = document.getElementById("empFile");
-      const file = fileInput.files[0];
-
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = function(event) {
-          const base64 = event.target.result.split(",")[1];
-          sendEmpData(base64, file.name, file.type);
-        };
-        reader.readAsDataURL(file);
-      } else {
-        sendEmpData(null, null, null);
-      }
-    }
-
-    function sendEmpData(base64, fileName, mimeType) {
-      const type = document.getElementById("empType").value;
-      const rawHours = document.getElementById("empHours").value;
-      const normalizedHours = normalizeHours(rawHours, type);
-
-      const payload = {
-        action: "create",
-        dipendente: currentEmployee,
-        token: currentToken,
-        data: document.getElementById("empDate").value,
-        tipoEccezione: type,
-        codiceOre: normalizedHours,
-        km: document.getElementById("empKm").value || "",
-        note: document.getElementById("empNotes").value || "",
-        fileBase64: base64,
-        fileName: fileName,
-        fileMimeType: mimeType
-      };
-
-      fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify(payload)
-      })
-      .then(r => r.json())
-      .then(res => {
-        if (res.status === "success") {
-          showToast("Segnalazione inviata con successo!", "success");
-          document.getElementById("empForm").reset();
-          const todayIso = new Date().toISOString().split("T")[0];
-          document.getElementById("empDate").value = todayIso;
-          document.getElementById("empNameDisplay").value = currentEmployee;
-          toggleEmpFields();
-          loadEmployeeHistory();
-
-          setTimeout(() => {
-            if (confirm("Vuoi inviare la ricevuta di questo giustificativo su WhatsApp?")) {
-              shareOnWhatsApp(payload.data, payload.tipoEccezione, payload.codiceOre, payload.note, "");
-            }
-          }, 600);
-        } else {
-          showToast(res.message || "Errore nell'invio", "error");
-        }
-      })
-      .catch(() => showToast("Errore di rete", "error"))
-      .finally(() => {
-        const submitBtn = document.getElementById("empSubmitBtn");
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = `Invia Segnalazione`;
-      });
-    }
-
-    function loadAdminData() {
-      const listDiv = document.getElementById("adminHistoryList");
-      listDiv.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm">Caricamento in corso...</div>`;
-
-      fetch(`${SCRIPT_URL}?action=getAllRecords&key=${encodeURIComponent(adminKey)}`)
-        .then(r => r.json())
-        .then(data => {
-          if (data.status === "error") {
-            listDiv.innerHTML = `<div class="text-center py-10 text-rose-500 text-sm">${data.message}</div>`;
-            return;
-          }
-          cachedAdminRecords = data.records || [];
-          renderAdminData();
-        })
-        .catch(() => {
-          listDiv.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm">Errore di caricamento dati</div>`;
-        });
-    }
-
-    function renderAdminData() {
-      const listDiv = document.getElementById("adminHistoryList");
-      const fEmp = document.getElementById("filterEmp").value.toLowerCase();
-      const fMonth = document.getElementById("filterMonth").value;
-      const fStatus = document.getElementById("filterStatus").value;
-
-      let filtered = cachedAdminRecords;
-
-      if (fEmp) {
-        filtered = filtered.filter(r => String(r.Dipendente || "").toLowerCase() === fEmp);
-      }
-      if (fMonth) {
-        filtered = filtered.filter(r => {
-          if (!r.Data) return false;
-          const parts = String(r.Data).split("-");
-          const m = parts.length === 3 ? parts[1] : "";
-          return m === fMonth;
-        });
-      }
-      if (fStatus) {
-        filtered = filtered.filter(r => String(r.Stato || "") === fStatus);
-      }
-
-      document.getElementById("adminRecordsCount").textContent = `${filtered.length} voci`;
-
-      if (!filtered.length) {
-        listDiv.innerHTML = `<div class="text-center py-12 text-slate-400 text-sm">Nessuna segnalazione corrispondente ai filtri</div>`;
+    async function loadEmployeeHistory(manual) {
+      if (!currentDip && !currentToken) {
+        document.getElementById("empHistoryList").innerHTML = "<div class='item-meta'>Apri il tuo link personale ricevuto su WhatsApp per iniziare.</div>";
         return;
       }
+      if (manual) document.getElementById("empSyncNote").textContent = "Aggiornamento in corso...";
+      try {
+        const url = `${SCRIPT_URL}?dip=${encodeURIComponent(currentDip)}&token=${encodeURIComponent(currentToken)}&deviceId=${encodeURIComponent(deviceId)}&_t=${Date.now()}`;
+        const data = await (await fetch(url)).json();
+        if (!data.ok) {
+          showAlert("empAlert", data.error || "Errore di verifica link.", false);
+          document.getElementById("empHistoryList").innerHTML = "";
+          return;
+        }
+        empRecordsCache = (data.records || []).slice().reverse();
+        updateMonthDropdown();
+        renderEmployeeHistory();
+        const now = new Date();
+        document.getElementById("empSyncNote").textContent = `Aggiornato alle ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      } catch (e) {
+        document.getElementById("empSyncNote").textContent = "Connessione lenta, riprovo in automatico...";
+      }
+    }
 
-      listDiv.innerHTML = filtered.map(r => {
-        const rowId = r.Row_Id;
-        const badgeColor = r.Stato === "Approvato" ? "bg-emerald-50 text-emerald-700 border-emerald-200" :
-                           r.Stato === "Rifiutato" ? "bg-rose-50 text-rose-700 border-rose-200" :
-                           "bg-amber-50 text-amber-700 border-amber-200";
+    function updateMonthDropdown() {
+      const sel = document.getElementById("empMonthFilter");
+      const currentVal = sel.value;
+      const months = new Set();
+      empRecordsCache.forEach(r => {
+        const ym = String(r.Mese_Anno || "").slice(0, 7);
+        if (/^\d{4}-\d{2}$/.test(ym)) months.add(ym);
+      });
+      sel.innerHTML = `<option value="all">Tutti i mesi</option>` + Array.from(months).sort().reverse().map(m => `<option value="${m}">${m}</option>`).join("");
+      if (Array.from(months).includes(currentVal)) sel.value = currentVal;
+    }
 
-        const dataFormatted = formatDateDMY(r.Data);
-        return `
-          <div class="p-4 hover:bg-slate-50 transition-colors flex flex-col gap-2">
-            <div class="flex justify-between items-start">
-              <div>
-                <span class="text-xs font-bold text-slate-500">${dataFormatted}</span>
-                <h4 class="font-bold text-slate-900 text-sm">${r.Dipendente}</h4>
-                <div class="flex items-center gap-2 mt-0.5">
-                  <span class="text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-medium">${r.Tipo_Eccezione}</span>
-                  <span class="text-xs font-mono font-bold text-indigo-700">${r.Codice_o_Ore}</span>
-                  ${r.Km ? `<span class="text-xs text-slate-500">Km: ${r.Km}</span>` : ""}
-                </div>
-              </div>
-              <span class="text-xs border px-2.5 py-1 rounded-full font-semibold ${badgeColor}">${r.Stato}</span>
-            </div>
-
-            ${r.Note ? `<p class="text-xs text-slate-500 italic bg-slate-50 border-l-2 border-slate-300 pl-2 py-0.5">"${r.Note}"</p>` : ""}
-
-            ${r.Certificato_URL ? `
-              <a href="${r.Certificato_URL}" target="_blank" class="text-xs text-indigo-600 hover:underline flex items-center gap-1 font-medium mt-1">
-                Visualizza Certificato
-              </a>
-            ` : ""}
-
-            ${r.Stato === "In attesa" ? `
-              <div class="flex gap-2 mt-2">
-                <button onclick="updateStatus('${rowId}', 'Approvato')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 rounded-lg text-xs font-bold transition-colors">Approva</button>
-                <button onclick="updateStatus('${rowId}', 'Rifiutato')" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white py-1.5 rounded-lg text-xs font-bold transition-colors">Rifiuta</button>
-              </div>
-            ` : `
-              <div class="flex gap-2 mt-1">
-                <button onclick="updateStatus('${rowId}', 'In attesa')" class="text-[11px] text-slate-500 hover:underline">Ripristina in attesa</button>
-              </div>
-            `}
-          </div>
-        `;
+    function renderEmployeeHistory() {
+      const filter = document.getElementById("empMonthFilter").value;
+      const list = empRecordsCache.filter(r => filter === "all" || String(r.Mese_Anno || "").startsWith(filter));
+      const container = document.getElementById("empHistoryList");
+      if (!list.length) {
+        container.innerHTML = "<div class='item-meta'>Nessuna registrazione trovata per il mese selezionato.</div>";
+        return;
+      }
+      container.innerHTML = list.map(r => {
+        const st = String(r.Stato_Approvazione || "In attesa");
+        const stLow = st.toLowerCase();
+        const pillCls = stLow === "approvato" ? "ok" : (stLow === "rifiutato" ? "rej" : "wait");
+        let val = r.Codice_o_Ore !== undefined && r.Codice_o_Ore !== "" ? String(r.Codice_o_Ore) : "";
+        if (!isNaN(Number(val)) && Number(val) > 0 && !val.startsWith("+")) val = "+" + val;
+        return `<div class="item"><div class="item-top"><div><div class="item-title">${formatDisplayDate(r.Data)} — ${r.Tipo_Eccezione || ""}:</div><div class="item-val">${val}</div></div><span class="pill ${pillCls}">${st}</span></div>${r.Autorizzatore ? `<div class="item-meta">Aut: ${r.Autorizzatore}</div>` : ""}${r.Note_o_Protocollo ? `<div class="item-meta">Note: ${r.Note_o_Protocollo}</div>` : ""}</div>`;
       }).join("");
     }
 
-    function updateStatus(rowId, newStatus) {
-      showToast("Aggiornamento in corso...", "info");
-      fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "updateStatus",
-          key: adminKey,
-          rowId: rowId,
-          status: newStatus
-        })
-      })
-      .then(r => r.json())
-      .then(res => {
-        if (res.status === "success") {
-          showToast(`Stato aggiornato in ${newStatus}`, "success");
-          loadAdminData();
-        } else {
-          showToast(res.message || "Errore aggiornamento", "error");
-        }
-      })
-      .catch(() => showToast("Errore di connessione", "error"));
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
     }
 
-    function openManualInsertModal() {
-      document.getElementById("manualInsertModal").classList.remove("hidden");
-      toggleManFields();
-    }
-    function closeManualInsertModal() {
-      document.getElementById("manualInsertModal").classList.add("hidden");
-    }
-
-    function handleManualInsert(e) {
-      e.preventDefault();
-      const type = document.getElementById("manType").value;
-      const rawHours = document.getElementById("manHours").value;
-      const normalizedHours = normalizeHours(rawHours, type);
-
-      const payload = {
-        action: "adminInsert",
-        key: adminKey,
-        dipendente: document.getElementById("manEmp").value,
-        data: document.getElementById("manDate").value,
-        tipoEccezione: type,
-        codiceOre: normalizedHours,
-        km: document.getElementById("manKm").value || "",
-        note: document.getElementById("manNotes").value || ""
-      };
-
-      showToast("Inserimento in corso...", "info");
-      fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify(payload)
-      })
-      .then(r => r.json())
-      .then(res => {
-        if (res.status === "success") {
-          showToast("Voce inserita con successo!", "success");
-          closeManualInsertModal();
-          loadAdminData();
-        } else {
-          showToast(res.message || "Errore", "error");
-        }
-      })
-      .catch(() => showToast("Errore di rete", "error"));
-    }
-
-    function openExportModal() {
-      document.getElementById("exportModal").classList.remove("hidden");
-    }
-    function closeExportModal() {
-      document.getElementById("exportModal").classList.add("hidden");
-    }
-
-    function runExport(mode) {
-      const month = document.getElementById("expMonth").value;
-      const year = document.getElementById("expYear").value;
-      const btnDl = document.getElementById("btnExpDl");
-      const btnEm = document.getElementById("btnExpEmail");
-
-      btnDl.disabled = true;
-      btnEm.disabled = true;
-      showToast("Generazione file in corso...", "info");
-
-      fetch(`${SCRIPT_URL}?action=exportExcel&key=${encodeURIComponent(adminKey)}&year=${year}&month=${month}&mode=${mode}`)
-        .then(r => r.json())
-        .then(res => {
-          if (res.status === "success") {
-            if (mode === "download") {
-              const link = document.createElement("a");
-              link.href = `data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,${res.base64}`;
-              link.download = res.fileName;
-              document.body.appendChild(link);
-              link.click();
-              document.body.removeChild(link);
-              showToast("File scaricato!", "success");
-            } else {
-              showToast("Email inviata con successo al consulente!", "success");
-            }
-            closeExportModal();
-          } else {
-            showToast(res.message || "Errore nell'esportazione", "error");
-          }
-        })
-        .catch(() => showToast("Errore di connessione", "error"))
-        .finally(() => {
-          btnDl.disabled = false;
-          btnEm.disabled = false;
-        });
-    }
-
-    function openTokenManager() {
-      document.getElementById("tokenModal").classList.remove("hidden");
-      loadTokens();
-    }
-    function closeTokenManager() {
-      document.getElementById("tokenModal").classList.add("hidden");
-    }
-
-    function loadTokens() {
-      const listDiv = document.getElementById("tokensList");
-      listDiv.innerHTML = '<div class="text-center py-4 text-slate-400">Caricamento...</div>';
-
-      fetch(`${SCRIPT_URL}?action=getTokens&key=${encodeURIComponent(adminKey)}`)
-        .then(r => r.json())
-        .then(data => {
-          if (data.status === "error") {
-            listDiv.innerHTML = `<div class="text-center py-4 text-rose-500">${data.message}</div>`;
-            return;
-          }
-          const tokens = data.tokens || [];
-          if (!tokens.length) {
-            listDiv.innerHTML = '<div class="text-center py-4 text-slate-400">Nessun token presente</div>';
-            return;
-          }
-          listDiv.innerHTML = tokens.map(t => {
-            const baseUri = window.location.origin + window.location.pathname;
-            const fullLink = `${baseUri}?dip=${encodeURIComponent(t.Dipendente)}&token=${encodeURIComponent(t.Token)}`;
-            return `
-              <div class="py-3 flex flex-col gap-1.5">
-                <div class="flex justify-between items-start">
-                  <div>
-                    <strong class="text-slate-800 font-semibold">${t.Dipendente}</strong>
-                    <span class="text-xs font-mono text-slate-400 block">${t.Token}</span>
-                  </div>
-                  <div class="flex gap-1.5">
-                    <button onclick="copyToClipboard('${fullLink}')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg font-medium">Copia Link</button>
-                    <button onclick="sendTokenViaWhatsApp('${t.Dipendente}', '${fullLink}')" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg font-bold flex items-center gap-1">WA</button>
-                  </div>
-                </div>
-              </div>
-            `;
-          }).join("");
-        })
-        .catch(() => {
-          listDiv.innerHTML = '<div class="text-center py-4 text-slate-400">Errore di rete</div>';
-        });
-    }
-
-    function generateTokenLink() {
-      const emp = document.getElementById("tokenEmpSelect").value;
-      if (!emp) return;
-
-      showToast("Generazione in corso...", "info");
-      fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "generateToken",
-          key: adminKey,
-          dipendente: emp
-        })
-      })
-      .then(r => r.json())
-      .then(res => {
-        if (res.status === "success") {
-          showToast("Token generato!", "success");
-          loadTokens();
-        } else {
-          showToast(res.message || "Errore", "error");
-        }
-      })
-      .catch(() => showToast("Errore di connessione", "error"));
-    }
-
-    function sendTokenViaWhatsApp(empName, link) {
-      const msg = `Ciao ${empName}, ecco il tuo link personale per inviare le presenze e i giustificativi UNOERRE:\n\n${link}\n\nSalvalo nei preferiti o sulla schermata Home del telefono.`;
-      const url = `https://wa.me/?text=${encodeURIComponent(msg)}`;
-      window.open(url, "_blank");
-    }
-
-    function copyToClipboard(text) {
-      navigator.clipboard.writeText(text)
-        .then(() => showToast("Link copiato negli appunti!", "success"))
-        .catch(() => showToast("Errore copia negli appunti", "error"));
-    }
-
-    function showToast(msg, type = "info") {
-      const toast = document.getElementById("toast");
-      toast.textContent = msg;
-      toast.classList.remove("hidden", "bg-slate-800", "bg-emerald-600", "bg-rose-600", "text-white");
-
-      if (type === "success") {
-        toast.classList.add("bg-emerald-600", "text-white");
-      } else if (type === "error") {
-        toast.classList.add("bg-rose-600", "text-white");
-      } else {
-        toast.classList.add("bg-[#1F3A52]", "text-white");
+    async function submitEmployeeEntry() {
+      const btn = document.getElementById("btnSendEmp");
+      const dateVal = document.getElementById("empDate").value;
+      const noteVal = document.getElementById("empNote").value.trim();
+      let codiceOre = selectedCode;
+      if (selectedType === "Straordinario" || selectedType === "Permesso") {
+        const rawH = document.getElementById("empHours").value.trim().replace(",", ".");
+        if (!rawH || isNaN(Number(rawH))) { showAlert("empAlert", "Inserisci un numero di ore valido (es. +1.5 o -1).", false); return; }
+        codiceOre = rawH;
       }
+      if (!dateVal) { showAlert("empAlert", "Seleziona la data.", false); return; }
+      btn.disabled = true; btn.textContent = "Invio in corso...";
+      try {
+        const payload = {
+          action: "create", Dipendente: currentDip, token: currentToken, deviceId: deviceId,
+          Data: dateVal, Mese_Anno: dateVal.slice(0, 7), Tipo_Eccezione: selectedType,
+          Codice_o_Ore: codiceOre, Note_o_Protocollo: noteVal,
+          Dispositivo_Origine: `${navigator.platform || "Mobile"} (${deviceId})`
+        };
+        const certFile = document.getElementById("empCert").files[0];
+        if (selectedType === "Malattia" && certFile) {
+          payload.Certificato_Nome = certFile.name;
+          payload.Certificato_Mime = certFile.type || "application/octet-stream";
+          payload.Certificato_Base64 = await fileToBase64(certFile);
+        }
+        const data = await (await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) })).json();
+        if (!data.ok) showAlert("empAlert", data.error || "Errore durante il salvataggio.", false);
+        else {
+          showAlert("empAlert", "Segnalazione salvata sul Foglio Google!", true);
+          document.getElementById("empHours").value = ""; document.getElementById("empNote").value = ""; document.getElementById("empCert").value = "";
+          await loadEmployeeHistory(true);
+        }
+      } catch (e) { showAlert("empAlert", "Errore di rete durante l'invio.", false); }
+      finally { btn.disabled = false; btn.textContent = "Invia segnalazione"; }
+    }
 
-      toast.classList.remove("hidden");
-      setTimeout(() => {
-        toast.classList.add("hidden");
-      }, 3500);
+    function populateEmployeeSelects() {
+      const opts = EMPLOYEES.map(e => `<option value="${e}">${e}</option>`).join("");
+      document.getElementById("tokenEmpSelect").innerHTML = opts;
+      document.getElementById("manEmpSelect").innerHTML = opts;
+    }
+
+    function unlockAdmin() {
+      const inp = document.getElementById("adminKeyInput");
+      if (inp && inp.value.trim()) {
+        adminKey = inp.value.trim();
+        localStorage.setItem("unoerre_admin_key", adminKey);
+      }
+      localStorage.setItem("unoerre_admin_unlocked", "1");
+      document.getElementById("adminLoginCard").classList.add("hidden");
+      document.getElementById("adminContent").classList.remove("hidden");
+      loadAdminRecords(true);
+    }
+
+    async function loadAdminRecords(manual) {
+      if (manual) document.getElementById("adminSyncNote").textContent = "Aggiornamento in corso...";
+      try {
+        const data = await (await fetch(`${SCRIPT_URL}?mode=admin&adminKey=${encodeURIComponent(adminKey)}&_t=${Date.now()}`)).json();
+        if (!data.ok) { document.getElementById("adminRecordsList").innerHTML = `<div class="alert err">${data.error}</div>`; return; }
+        adminRecordsCache = (data.records || []).slice().reverse();
+        renderAdminRecords();
+        const now = new Date();
+        document.getElementById("adminSyncNote").textContent = `Aggiornato alle ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      } catch (e) { document.getElementById("adminSyncNote").textContent = "Errore di connessione..."; }
+    }
+
+    function renderAdminRecords() {
+      const stFilter = document.getElementById("adminStateFilter").value;
+      const list = adminRecordsCache.filter(r => stFilter === "all" || String(r.Stato_Approvazione || "").toLowerCase() === stFilter);
+      const container = document.getElementById("adminRecordsList");
+      if (!list.length) { container.innerHTML = "<div class='item-meta'>Nessuna voce in questa categoria.</div>"; return; }
+      container.innerHTML = list.map(r => {
+        const st = String(r.Stato_Approvazione || "In attesa");
+        const stLow = st.toLowerCase();
+        const pillCls = stLow === "approvato" ? "ok" : (stLow === "rifiutato" ? "rej" : "wait");
+        return `<div class="item"><div class="item-top"><div><div class="item-title">${r.Dipendente} — ${formatDisplayDate(r.Data)}</div><div class="item-val">${r.Tipo_Eccezione}: ${r.Codice_o_Ore || ""} ${r.Km ? `(${r.Km} km)` : ""}</div></div><span class="pill ${pillCls}">${st}</span></div>${r.Note_o_Protocollo ? `<div class="item-meta">Note: ${r.Note_o_Protocollo}</div>` : ""}${stLow === "in attesa" ? `<div class="admin-actions"><button type="button" class="btn-approve" onclick="decideEntry('${r.ID_Voce}', 'approve')">Approva</button><button type="button" class="btn-reject" onclick="decideEntry('${r.ID_Voce}', 'reject')">Rifiuta</button></div>` : ""}</div>`;
+      }).join("");
+    }
+
+    async function decideEntry(idVoce, action) {
+      const data = await (await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action, adminKey, ID_Voce: idVoce, Autorizzatore: "Amministratore Unoerre" }) })).json();
+      if (data.ok) await loadAdminRecords(true);
+    }
+
+    async function generateEmployeeLink() {
+      const dip = document.getElementById("tokenEmpSelect").value;
+      const data = await (await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "issue_token", adminKey, Dipendente: dip, revokePrevious: true }) })).json();
+      if (!data.ok) { showAlert("tokenAlert", data.error || "Errore generazione token.", false); return; }
+      const fullLink = `${window.location.origin}${window.location.pathname}?dip=${encodeURIComponent(dip)}&token=${encodeURIComponent(data.token)}`;
+      document.getElementById("generatedLinkInput").value = fullLink;
+      document.getElementById("linkResultBox").classList.remove("hidden");
+      showAlert("tokenAlert", `Nuovo link generato per ${dip} (vecchi link revocati).`, true);
+    }
+
+    function copyGeneratedLink() {
+      const inp = document.getElementById("generatedLinkInput");
+      inp.select(); navigator.clipboard.writeText(inp.value);
+      showAlert("tokenAlert", "Link copiato negli appunti!", true);
+    }
+
+    function shareLinkWhatsApp() {
+      const dip = document.getElementById("tokenEmpSelect").value;
+      const link = document.getElementById("generatedLinkInput").value;
+      window.open(`https://wa.me/?text=${encodeURIComponent(`Ciao ${dip}, ecco il tuo link personale Unoerre per segnalare presenze e straordinari (aprilo e salvalo nella schermata Home): ${link}`)}`, "_blank");
+    }
+
+    async function submitAdminManual() {
+      const dip = document.getElementById("manEmpSelect").value, dt = document.getElementById("manDate").value;
+      const tipo = document.getElementById("manType").value, ore = document.getElementById("manOre").value.trim().replace(",", ".");
+      const km = document.getElementById("manKm").value.trim().replace(",", ".");
+      if (!dt) { showAlert("manAlert", "Seleziona la data.", false); return; }
+      const data = await (await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "create", adminKey, Dipendente: dip, Data: dt, Mese_Anno: dt.slice(0, 7), Tipo_Eccezione: tipo, Codice_o_Ore: ore, Km: km, Stato_Approvazione: "Approvato", Autorizzatore: "Amministratore Unoerre" })
+      })).json();
+      if (data.ok) {
+        showAlert("manAlert", "Voce salvata e approvata!", true);
+        document.getElementById("manOre").value = ""; document.getElementById("manKm").value = "";
+        await loadAdminRecords(true);
+      } else showAlert("manAlert", data.error || "Errore salvataggio.", false);
+    }
+
+    async function downloadXlsx() {
+      const month = document.getElementById("expMonth").value || "all";
+      const data = await (await fetch(`${SCRIPT_URL}?mode=export_xlsx&adminKey=${encodeURIComponent(adminKey)}&month=${encodeURIComponent(month)}&state=approvato`)).json();
+      if (!data.ok) { showAlert("expAlert", data.error || "Errore export.", false); return; }
+      const a = document.createElement("a");
+      a.href = "data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64," + data.base64;
+      a.download = data.fileName || "Unoerre_Presenze.xlsx";
+      a.click();
+    }
+
+    async function sendConsulenteEmail() {
+      const month = document.getElementById("expMonth").value || "all";
+      const data = await (await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "send_report_email", adminKey, monthFilter: month, subject: `Unoerre S.r.l. — Foglio presenze ${month}`, body: `Buongiorno,\n\nin allegato il foglio presenze di Unoerre S.r.l. relativo a ${month}.\n\nCordiali saluti,\nAmministrazione Unoerre S.r.l.` })
+      })).json();
+      showAlert("expAlert", data.message || data.error || "Operazione completata.", Boolean(data.ok));
     }
   </script>
 </body>
