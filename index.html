@@ -8,6 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Presenze Unoerre" />
   <title>Unoerre S.r.l. — Presenze e Straordinari</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231F3A52'/><path d='M30 25h12v32c0 6 5 10 11 10s11-4 11-10V25h12v32c0 12-10 21-23 21S30 69 30 57V25z' fill='%232563EB'/><path d='M50 25h18c7 0 12 5 12 11s-5 11-12 11H50V25z M66 42c3 0 5-2 5-5s-2-5-5-5h-6v10H66z' fill='%2300D2C4'/></svg>" />
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwCUl2LqvRqGeh6nYnY7ey-oUzKJMRkXlNuBkSz_5TssSrTagftFNE3b9qXdCcMWtqnqw/exec";
   </script>
@@ -24,9 +25,15 @@
       background: var(--primary); color: #fff; border-radius: 16px; padding: 18px;
       margin-bottom: 14px; box-shadow: 0 4px 14px rgba(27,54,80,0.14);
     }
-    .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .brand { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; opacity: 0.85; }
-    .badge-role { background: rgba(255,255,255,0.16); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .logo-box {
+      width: 42px; height: 42px; background: #152b40; border-radius: 12px;
+      padding: 3px; border: 1px solid rgba(255,255,255,0.14); flex-shrink: 0;
+    }
+    .brand { font-size: 13px; font-weight: 800; letter-spacing: 0.08em; line-height: 1.1; }
+    .brand-sub { font-size: 11px; color: #00D2C4; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+    .badge-role { background: rgba(255,255,255,0.16); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
     .header-card h1 { margin: 0; font-size: 20px; line-height: 1.25; }
     .header-card p { margin: 6px 0 0; font-size: 13px; opacity: 0.85; }
     .card {
@@ -87,7 +94,31 @@
     <div id="empView" class="hidden">
       <div class="header-card">
         <div class="header-top">
-          <span class="brand">UNOERRE SRL</span>
+          <div class="brand-wrap">
+            <div class="logo-box">
+              <svg viewBox="0 0 100 100" class="w-full h-full" style="width:100%;height:100%;">
+                <defs>
+                  <linearGradient id="gBlueEmp" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#3B82F6"/>
+                    <stop offset="100%" stop-color="#1D4ED8"/>
+                  </linearGradient>
+                  <linearGradient id="gTealEmp" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#00D2C4"/>
+                    <stop offset="100%" stop-color="#0284C7"/>
+                  </linearGradient>
+                </defs>
+                <rect width="100" height="100" rx="22" fill="#1F3A52" />
+                <path d="M26 24h13v34c0 7 5 11 11 11s11-4 11-11V24h13v34c0 14-11 23-24 23s-24-9-24-23V24z" fill="url(#gBlueEmp)" />
+                <path d="M48 24h18c8 0 14 5 14 12s-6 12-14 12H48V24z M64 42c4 0 6-2 6-6s-2-6-6-6h-8v12H64z" fill="url(#gTealEmp)" />
+                <path d="M26 24l5-4h8l-5 4z" fill="#60A5FA" opacity="0.8"/>
+                <path d="M60 46l12 16h-13l-9-12z" fill="url(#gTealEmp)"/>
+              </svg>
+            </div>
+            <div>
+              <div class="brand">UNOERRE SRL</div>
+              <div class="brand-sub">Gestione Presenze</div>
+            </div>
+          </div>
           <span class="badge-role" id="empBadge">Dipendente</span>
         </div>
         <h1 id="empTitle">Segnalazione Presenze</h1>
@@ -142,7 +173,31 @@
     <div id="adminView" class="hidden">
       <div class="header-card">
         <div class="header-top">
-          <span class="brand">UNOERRE SRL</span>
+          <div class="brand-wrap">
+            <div class="logo-box">
+              <svg viewBox="0 0 100 100" style="width:100%;height:100%;">
+                <defs>
+                  <linearGradient id="gBlueAdm" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#3B82F6"/>
+                    <stop offset="100%" stop-color="#1D4ED8"/>
+                  </linearGradient>
+                  <linearGradient id="gTealAdm" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#00D2C4"/>
+                    <stop offset="100%" stop-color="#0284C7"/>
+                  </linearGradient>
+                </defs>
+                <rect width="100" height="100" rx="22" fill="#1F3A52" />
+                <path d="M26 24h13v34c0 7 5 11 11 11s11-4 11-11V24h13v34c0 14-11 23-24 23s-24-9-24-23V24z" fill="url(#gBlueAdm)" />
+                <path d="M48 24h18c8 0 14 5 14 12s-6 12-14 12H48V24z M64 42c4 0 6-2 6-6s-2-6-6-6h-8v12H64z" fill="url(#gTealAdm)" />
+                <path d="M26 24l5-4h8l-5 4z" fill="#60A5FA" opacity="0.8"/>
+                <path d="M60 46l12 16h-13l-9-12z" fill="url(#gTealAdm)"/>
+              </svg>
+            </div>
+            <div>
+              <div class="brand">UNOERRE SRL</div>
+              <div class="brand-sub">Gestione Presenze</div>
+            </div>
+          </div>
           <span class="badge-role">Amministratore</span>
         </div>
         <h1>Panoramica Presenze & Approvazioni</h1>
@@ -160,6 +215,10 @@
           <label for="adminEmpFilter">Filtra per dipendente</label>
           <select id="adminEmpFilter" onchange="renderAdminRecords()">
             <option value="all">Tutti i dipendenti</option>
+          </select>
+          <label for="adminMonthFilter">Filtra per mese</label>
+          <select id="adminMonthFilter" onchange="renderAdminRecords()">
+            <option value="all">Tutti i mesi</option>
           </select>
           <div class="history-header">
             <select id="adminStateFilter" onchange="renderAdminRecords()">
@@ -265,6 +324,20 @@
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
+    function extractYearMonth(record) {
+      if (record && record.Mese_Anno) {
+        const ym = String(record.Mese_Anno).trim().slice(0, 7);
+        if (/^\d{4}-\d{2}$/.test(ym)) return ym;
+      }
+      if (record && record.Data) {
+        const s = String(record.Data).trim();
+        const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (iso) return `${iso[1]}-${iso[2]}`;
+        const dmy = s.match(/^(\d{2})-(\d{2})-(\d{4})/);
+        if (dmy) return `${dmy[3]}-${dmy[2]}`;
+      }
+      return "";
+    }
     function formatDisplayDate(val) {
       if (!val) return "";
       const s = String(val).trim();
@@ -350,7 +423,7 @@
       const currentVal = sel.value;
       const months = new Set();
       empRecordsCache.forEach(r => {
-        const ym = String(r.Mese_Anno || "").slice(0, 7);
+        const ym = extractYearMonth(r);
         if (/^\d{4}-\d{2}$/.test(ym)) months.add(ym);
       });
       sel.innerHTML = `<option value="all">Tutti i mesi</option>` + Array.from(months).sort().reverse().map(m => `<option value="${m}">${m}</option>`).join("");
@@ -359,7 +432,7 @@
 
     function renderEmployeeHistory() {
       const filter = document.getElementById("empMonthFilter").value;
-      const list = empRecordsCache.filter(r => filter === "all" || String(r.Mese_Anno || "").startsWith(filter));
+      const list = empRecordsCache.filter(r => filter === "all" || extractYearMonth(r) === filter);
       const container = document.getElementById("empHistoryList");
       if (!list.length) {
         container.innerHTML = "<div class='item-meta'>Nessuna registrazione trovata per il mese selezionato.</div>";
@@ -427,6 +500,18 @@
       document.getElementById("adminEmpFilter").innerHTML = `<option value="all">Tutti i dipendenti</option>` + opts;
     }
 
+    function updateAdminMonthDropdown() {
+      const sel = document.getElementById("adminMonthFilter");
+      const currentVal = sel.value;
+      const months = new Set();
+      adminRecordsCache.forEach(r => {
+        const ym = extractYearMonth(r);
+        if (/^\d{4}-\d{2}$/.test(ym)) months.add(ym);
+      });
+      sel.innerHTML = `<option value="all">Tutti i mesi</option>` + Array.from(months).sort().reverse().map(m => `<option value="${m}">${m}</option>`).join("");
+      if (Array.from(months).includes(currentVal)) sel.value = currentVal;
+    }
+
     function unlockAdmin() {
       const inp = document.getElementById("adminKeyInput");
       if (inp && inp.value.trim()) {
@@ -445,6 +530,7 @@
         const data = await (await fetch(`${SCRIPT_URL}?mode=admin&adminKey=${encodeURIComponent(adminKey)}&_t=${Date.now()}`)).json();
         if (!data.ok) { document.getElementById("adminRecordsList").innerHTML = `<div class="alert err">${data.error}</div>`; return; }
         adminRecordsCache = (data.records || []).slice().reverse();
+        updateAdminMonthDropdown();
         renderAdminRecords();
         const now = new Date();
         document.getElementById("adminSyncNote").textContent = `Aggiornato alle ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
@@ -453,11 +539,13 @@
 
     function renderAdminRecords() {
       const empFilter = document.getElementById("adminEmpFilter").value;
+      const monthFilter = document.getElementById("adminMonthFilter").value;
       const stFilter = document.getElementById("adminStateFilter").value;
       const list = adminRecordsCache.filter(r => {
         const matchEmp = empFilter === "all" || String(r.Dipendente || "").trim() === empFilter;
+        const matchMonth = monthFilter === "all" || extractYearMonth(r) === monthFilter;
         const matchSt = stFilter === "all" || String(r.Stato_Approvazione || "").toLowerCase() === stFilter;
-        return matchEmp && matchSt;
+        return matchEmp && matchMonth && matchSt;
       });
       const container = document.getElementById("adminRecordsList");
       if (!list.length) { container.innerHTML = "<div class='item-meta'>Nessuna voce corrispondente ai filtri selezionati.</div>"; return; }
