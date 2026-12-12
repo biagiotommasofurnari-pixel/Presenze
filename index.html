@@ -342,6 +342,10 @@
         if (dmy) return `${dmy[3]}-${String(dmy[2]).padStart(2, "0")}`;
         const iso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
         if (iso) return `${iso[1]}-${String(iso[2]).padStart(2, "0")}`;
+        const d = new Date(s);
+        if (!isNaN(d.getTime())) {
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+        }
       }
       if (record && record.Mese_Anno) {
         const mYm = String(record.Mese_Anno).trim().match(/(\d{4})[-/](\d{1,2})/);
