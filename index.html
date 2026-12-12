@@ -29,7 +29,6 @@
 
   <!-- Configurazione URL Apps Script -->
   <script>
-    // Sostituisci qui l'URL della tua web app di Google Apps Script se diverso
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwCUl2LqvRqGeh6nYnY7ey-oUzKJMRkXlNuBkSz_5TssSrTagftFNE3b9qXdCcMWtqnqw/exec";
     
     // Lista di base dipendenti (corretta "Frroku Lumturie")
@@ -541,7 +540,6 @@
     // FORMATTAZIONE DATA GG-MM-AAAA
     function formatDateDMY(dateStr) {
       if (!dateStr) return "";
-      // Se già GG-MM-AAAA
       if (/^\d{2}-\d{2}-\d{4}$/.test(dateStr)) return dateStr;
       const parts = dateStr.split("-");
       if (parts.length === 3) {
@@ -704,7 +702,6 @@
           toggleEmpFields();
           loadEmployeeHistory();
 
-          // Chiede se si vuole inviare subito su WhatsApp
           setTimeout(() => {
             if (confirm("Vuoi inviare la ricevuta di questo giustificativo su WhatsApp?")) {
               shareOnWhatsApp(payload.data, payload.tipoEccezione, payload.codiceOre, payload.note, "");
