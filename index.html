@@ -267,7 +267,7 @@
         <!-- 3. ESPORTAZIONE EXCEL -->
         <div class="card">
           <h2>Esporta Excel / Invia al Consulente</h2>
-          <label for="expMonth">Mese (AAAA-MM)</label>
+          <label for="expMonth">Mese</label>
           <input type="month" id="expMonth" />
           <div style="display:flex; gap:8px;">
             <button type="button" class="btn-secondary" style="flex:1;" onclick="downloadXlsx()">Scarica XLSX</button>
@@ -337,15 +337,19 @@
     }
     function extractYearMonth(record) {
       if (record && record.Mese_Anno) {
-        const ym = String(record.Mese_Anno).trim().slice(0, 7);
-        if (/^\d{4}-\d{2}$/.test(ym)) return ym;
+        const mYm = String(record.Mese_Anno).trim().match(/(\d{4})[-/](\d{1,2})/);
+        if (mYm) return `${mYm[1]}-${String(mYm[2]).padStart(2, "0")}`;
       }
       if (record && record.Data) {
         const s = String(record.Data).trim();
-        const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
-        if (iso) return `${iso[1]}-${iso[2]}`;
-        const dmy = s.match(/^(\d{2})-(\d{2})-(\d{4})/);
-        if (dmy) return `${dmy[3]}-${dmy[2]}`;
+        const iso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+        if (iso) return `${iso[1]}-${String(iso[2]).padStart(2, "0")}`;
+        const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+        if (dmy) return `${dmy[3]}-${String(dmy[2]).padStart(2, "0")}`;
+        const d = new Date(s);
+        if (!isNaN(d.getTime())) {
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+        }
       }
       return "";
     }
