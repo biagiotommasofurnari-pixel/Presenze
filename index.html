@@ -215,7 +215,6 @@
         <button type="button" class="btn-primary" onclick="unlockAdmin()">Accedi al pannello</button>
       </div>
       <div id="adminContent" class="hidden">
-        <!-- 1. SEGNALAZIONI DIPENDENTI IN ALTO -->
         <div class="card">
           <h2>Segnalazioni dipendenti</h2>
           <label for="adminEmpFilter">Filtra per dipendente</label>
@@ -239,7 +238,6 @@
           <div class="sync-note" id="adminSyncNote">Aggiornamento automatico attivo</div>
         </div>
 
-        <!-- 2. INSERIMENTO MANUALE STRAORDINARI E KM NEL MEZZO -->
         <div class="card">
           <h2>Inserimento manuale straordinari e KM</h2>
           <label for="manEmpSelect">Dipendente</label>
@@ -264,7 +262,6 @@
           <div id="manAlert" class="alert"></div>
         </div>
 
-        <!-- 3. ESPORTAZIONE EXCEL -->
         <div class="card">
           <h2>Esporta Excel / Invia al Consulente</h2>
           <label for="expMonth">Mese</label>
@@ -276,7 +273,6 @@
           <div id="expAlert" class="alert"></div>
         </div>
 
-        <!-- 4. GENERATORE LINK DIPENDENTE IN FONDO -->
         <div class="card">
           <h2>Genera nuovo link per dipendente</h2>
           <label for="tokenEmpSelect">Seleziona dipendente</label>
@@ -362,8 +358,10 @@
     function formatDisplayDate(val) {
       if (!val) return "";
       const s = String(val).trim();
-      const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
-      if (iso) return `${iso[3]}-${iso[2]}-${iso[1]}`;
+      const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+      if (dmy) return `${String(dmy[1]).padStart(2, "0")}-${String(dmy[2]).padStart(2, "0")}-${dmy[3]}`;
+      const iso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (iso) return `${String(iso[3]).padStart(2, "0")}-${String(iso[2]).padStart(2, "0")}-${iso[1]}`;
       const d = new Date(s);
       return !isNaN(d.getTime()) ? `${String(d.getDate()).padStart(2, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${d.getFullYear()}` : s;
     }
