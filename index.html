@@ -11,6 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231F3A52'/><path d='M30 25h12v32c0 6 5 10 11 10s11-4 11-10V25h12v32c0 12-10 21-23 21S30 69 30 57V25z' fill='%232563EB'/><path d='M50 25h18c7 0 12 5 12 11s-5 11-12 11H50V25z M66 42c3 0 5-2 5-5s-2-5-5-5h-6v10H66z' fill='%2300D2C4'/></svg>" />
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwCUl2LqvRqGeh6nYnY7ey-oUzKJMRkXlNuBkSz_5TssSrTagftFNE3b9qXdCcMWtqnqw/exec";
+    const BANCA_ORE_CAP = 40;
   </script>
   <style>
     :root {
@@ -73,6 +74,19 @@
     .alert.err { display: block; background: var(--err-bg); color: var(--err-text); }
     .history-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
     .history-header select { margin-bottom: 0; width: auto; flex: 1; min-width: 140px; padding: 8px 10px; font-size: 14px; }
+    .summary-box {
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px;
+      background: #f8fafc;
+    }
+    .summary-title { font-size: 13px; font-weight: 800; color: var(--primary); margin-bottom: 8px; }
+    .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .kpi {
+      background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px;
+    }
+    .kpi.wide { grid-column: 1 / -1; }
+    .kpi small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
+    .kpi strong { font-size: 16px; color: var(--text); }
+    .summary-note { font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.35; }
     .item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 9px; background: #fcfdff; }
     .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .item-title { font-weight: 700; font-size: 14px; }
@@ -234,6 +248,21 @@
             </select>
             <button type="button" class="btn-secondary" onclick="loadAdminRecords(true)">Aggiorna</button>
           </div>
+
+          <div id="adminEmpSummary" class="summary-box hidden">
+            <div class="summary-title" id="adminSummaryTitle">Riepilogo dipendente</div>
+            <div class="summary-grid">
+              <div class="kpi"><small>Tot. Presenze / Straord.</small><strong id="sumPresenze">0 h</strong></div>
+              <div class="kpi"><small>Tot. Assenze</small><strong id="sumAssenze">0 h</strong></div>
+              <div class="kpi wide"><small>Saldo netto (Presenze − Assenze)</small><strong id="sumSaldo">0 h</strong></div>
+              <div class="kpi"><small>Banca Ore (max 40h)</small><strong id="sumBancaOre">0 h</strong></div>
+              <div class="kpi"><small>Eccedenza Straord. (&gt;40h)</small><strong id="sumEccedenza">0 h</strong></div>
+            </div>
+            <div class="summary-note">
+              Calcolo su voci approvate nel perimetro selezionato. Da contratto, lo straordinario di inizio anno confluisce in Banca Ore fino a 40h; oltre 40h passa a Straordinario.
+            </div>
+          </div>
+
           <div id="adminRecordsList">Caricamento...</div>
           <div class="sync-note" id="adminSyncNote">Aggiornamento automatico attivo</div>
         </div>
@@ -364,6 +393,50 @@
       if (iso) return `${String(iso[3]).padStart(2, "0")}-${String(iso[2]).padStart(2, "0")}-${iso[1]}`;
       const d = new Date(s);
       return !isNaN(d.getTime()) ? `${String(d.getDate()).padStart(2, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${d.getFullYear()}` : s;
+    }
+    function formatHoursIt(n) {
+      const v = Number(n || 0);
+      return `${String(Number(v.toFixed(2))).replace(".", ",")} h`;
+    }
+    function computeEmployeeSummary(records) {
+      let presenze = 0, assenze = 0;
+      (records || []).forEach(r => {
+        const st = String(r.Stato_Approvazione || "").trim().toLowerCase();
+        if (st && st !== "approvato") return;
+        const tipo = String(r.Tipo_Eccezione || "").trim().toLowerCase();
+        const raw = String(r.Codice_o_Ore ?? "").replace(",", ".").trim();
+        if (!raw) return;
+        const num = Number(raw);
+        if (isNaN(num) || !isFinite(num)) return;
+        const isAssenza = ["permesso", "ferie", "malattia", "assenza", "legge 104", "rol", "ex-festivita"].some(k => tipo.includes(k));
+        if (isAssenza || num < 0) assenze += Math.abs(num);
+        else presenze += num;
+      });
+      const saldo = Number((presenze - assenze).toFixed(2));
+      const bancaOre = Number(Math.min(presenze, BANCA_ORE_CAP).toFixed(2));
+      const eccedenza = Number(Math.max(0, presenze - BANCA_ORE_CAP).toFixed(2));
+      return { presenze: Number(presenze.toFixed(2)), assenze: Number(assenze.toFixed(2)), saldo, bancaOre, eccedenza };
+    }
+    function renderAdminEmployeeSummary(empFilter, monthFilter) {
+      const box = document.getElementById("adminEmpSummary");
+      if (!empFilter || empFilter === "all") {
+        box.classList.add("hidden");
+        return;
+      }
+      const empRecs = adminRecordsCache.filter(r => {
+        const matchEmp = String(r.Dipendente || "").trim() === empFilter;
+        const matchMonth = monthFilter === "all" || extractYearMonth(r) === monthFilter;
+        return matchEmp && matchMonth;
+      });
+      const s = computeEmployeeSummary(empRecs);
+      const scopeLabel = monthFilter === "all" ? "tutti i mesi" : formatMonthLabel(monthFilter);
+      document.getElementById("adminSummaryTitle").textContent = `Riepilogo — ${empFilter} (${scopeLabel})`;
+      document.getElementById("sumPresenze").textContent = formatHoursIt(s.presenze);
+      document.getElementById("sumAssenze").textContent = formatHoursIt(s.assenze);
+      document.getElementById("sumSaldo").textContent = formatHoursIt(s.saldo);
+      document.getElementById("sumBancaOre").textContent = formatHoursIt(s.bancaOre);
+      document.getElementById("sumEccedenza").textContent = formatHoursIt(s.eccedenza);
+      box.classList.remove("hidden");
     }
     function showAlert(id, msg, isOk) {
       const el = document.getElementById(id);
@@ -591,6 +664,8 @@
       const empFilter = document.getElementById("adminEmpFilter").value;
       const monthFilter = document.getElementById("adminMonthFilter").value;
       const stFilter = document.getElementById("adminStateFilter").value;
+      renderAdminEmployeeSummary(empFilter, monthFilter);
+
       const list = adminRecordsCache.filter(r => {
         const matchEmp = empFilter === "all" || String(r.Dipendente || "").trim() === empFilter;
         const matchMonth = monthFilter === "all" || extractYearMonth(r) === monthFilter;
