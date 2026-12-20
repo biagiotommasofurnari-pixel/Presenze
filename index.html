@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -169,7 +169,7 @@
         <label for="empNote">Note o numero protocollo malattia (opzionale)</label>
         <input type="text" id="empNote" placeholder="Es. straordinario fine turno o n. certificato" />
         <button type="button" class="btn-primary" id="btnSendEmp" onclick="submitEmployeeEntry()">Invia segnalazione</button>
-        <div id="empAlert" class="alert"></div>
+        <div id="empAlert" class="alert" role="status" aria-live="polite"></div>
       </div>
       <div class="card">
         <h2>Il mio storico</h2>
@@ -288,7 +288,7 @@
           <label for="manKm">KM (opzionale)</label>
           <input type="number" step="0.1" id="manKm" placeholder="Es. 120" />
           <button type="button" class="btn-primary" onclick="submitAdminManual()">Salva voce approvata</button>
-          <div id="manAlert" class="alert"></div>
+          <div id="manAlert" class="alert" role="status" aria-live="polite"></div>
         </div>
 
         <div class="card">
@@ -299,7 +299,7 @@
             <button type="button" class="btn-secondary" style="flex:1;" onclick="downloadXlsx()">Scarica XLSX</button>
             <button type="button" class="btn-primary" style="flex:1;" onclick="sendConsulenteEmail()">Invia Email Consulente</button>
           </div>
-          <div id="expAlert" class="alert"></div>
+          <div id="expAlert" class="alert" role="status" aria-live="polite"></div>
         </div>
 
         <div class="card">
@@ -314,7 +314,7 @@
               <button type="button" class="btn-primary" style="flex:1;" onclick="shareLinkWhatsApp()">Invia su WhatsApp</button>
             </div>
           </div>
-          <div id="tokenAlert" class="alert"></div>
+          <div id="tokenAlert" class="alert" role="status" aria-live="polite"></div>
         </div>
       </div>
     </div>
@@ -398,12 +398,31 @@
       const v = Number(n || 0);
       return `${String(Number(v.toFixed(2))).replace(".", ",")} h`;
     }
+    function escapeHtml(v) {
+      return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    async function fetchJson(url, options) {
+      const res = await fetch(url, options);
+      let data;
+      try { data = await res.json(); }
+      catch (e) { throw new Error("Risposta del server non valida."); }
+      if (!res.ok && data && data.ok === undefined) throw new Error("Errore del server (" + res.status + ").");
+      return data;
+    }
+    function parseHours(raw) {
+      const t = String(raw ?? "").trim().replace(/\s+/g, "").replace(",", ".");
+      if (!/^[+-]?(\d+(\.\d+)?|\.\d+)$/.test(t)) return null;
+      const n = Number(t);
+      if (!isFinite(n) || n === 0 || Math.abs(n) > 24) return null;
+      return n;
+    }
     function computeEmployeeSummary(records) {
       let presenze = 0, assenze = 0;
       (records || []).forEach(r => {
         const st = String(r.Stato_Approvazione || "").trim().toLowerCase();
-        if (st && st !== "approvato") return;
+        if (st !== "approvato") return;
         const tipo = String(r.Tipo_Eccezione || "").trim().toLowerCase();
+        if (tipo === "km" || tipo.includes("solo km")) return;
         const raw = String(r.Codice_o_Ore ?? "").replace(",", ".").trim();
         if (!raw) return;
         const num = Number(raw);
@@ -413,7 +432,7 @@
         else presenze += num;
       });
       const saldo = Number((presenze - assenze).toFixed(2));
-      const bancaOre = Number(Math.min(presenze, BANCA_ORE_CAP).toFixed(2));
+      const bancaOre = Number(Math.min(Math.max(saldo, 0), BANCA_ORE_CAP).toFixed(2));
       const eccedenza = Number(Math.max(0, presenze - BANCA_ORE_CAP).toFixed(2));
       return { presenze: Number(presenze.toFixed(2)), assenze: Number(assenze.toFixed(2)), saldo, bancaOre, eccedenza };
     }
@@ -452,7 +471,7 @@
         document.getElementById("manDate").value = todayIso();
         const now = new Date();
         document.getElementById("expMonth").value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-        if (isAdminMode || localStorage.getItem("unoerre_admin_unlocked") === "1") {
+        if (localStorage.getItem("unoerre_admin_unlocked") === "1") {
           unlockAdmin();
         }
         setInterval(() => {
@@ -475,8 +494,8 @@
     function setupTypeButtons() {
       document.querySelectorAll("#typeButtons .type-btn").forEach(btn => {
         btn.addEventListener("click", () => {
-          document.querySelectorAll("#typeButtons .type-btn").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
+          document.querySelectorAll("#typeButtons .type-btn").forEach(b => { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); });
+          btn.classList.add("active"); btn.setAttribute("aria-pressed", "true");
           selectedType = btn.dataset.type;
           selectedCode = btn.dataset.code || "";
           const needsHours = (selectedType === "Straordinario" || selectedType === "Permesso");
@@ -487,20 +506,20 @@
     }
 
     async function loadEmployeeHistory(manual) {
-      if (!currentDip && !currentToken) {
+      if (!currentDip || !currentToken) {
         document.getElementById("empHistoryList").innerHTML = "<div class='item-meta'>Apri il tuo link personale ricevuto su WhatsApp per iniziare.</div>";
         return;
       }
       if (manual) document.getElementById("empSyncNote").textContent = "Aggiornamento in corso...";
       try {
         const url = `${SCRIPT_URL}?dip=${encodeURIComponent(currentDip)}&token=${encodeURIComponent(currentToken)}&deviceId=${encodeURIComponent(deviceId)}&_t=${Date.now()}`;
-        const data = await (await fetch(url)).json();
+        const data = await fetchJson(url);
         if (!data.ok) {
           showAlert("empAlert", data.error || "Errore di verifica link.", false);
           document.getElementById("empHistoryList").innerHTML = "";
           return;
         }
-        empRecordsCache = (data.records || []).slice().reverse();
+        empRecordsCache = (Array.isArray(data.records) ? data.records : []).slice().reverse();
         updateMonthDropdown();
         renderEmployeeHistory();
         const now = new Date();
@@ -541,7 +560,7 @@
         const pillCls = stLow === "approvato" ? "ok" : (stLow === "rifiutato" ? "rej" : "wait");
         let val = r.Codice_o_Ore !== undefined && r.Codice_o_Ore !== "" ? String(r.Codice_o_Ore) : "";
         if (!isNaN(Number(val)) && Number(val) > 0 && !val.startsWith("+")) val = "+" + val;
-        return `<div class="item"><div class="item-top"><div><div class="item-title">${formatDisplayDate(r.Data)} — ${r.Tipo_Eccezione || ""}:</div><div class="item-val">${val}</div></div><span class="pill ${pillCls}">${st}</span></div>${r.Autorizzatore ? `<div class="item-meta">Aut: ${r.Autorizzatore}</div>` : ""}${r.Note_o_Protocollo ? `<div class="item-meta">Note: ${r.Note_o_Protocollo}</div>` : ""}</div>`;
+        return `<div class="item"><div class="item-top"><div><div class="item-title">${escapeHtml(formatDisplayDate(r.Data))} — ${escapeHtml(r.Tipo_Eccezione || "")}:</div><div class="item-val">${escapeHtml(val)}</div></div><span class="pill ${pillCls}">${escapeHtml(st)}</span></div>${r.Autorizzatore ? `<div class="item-meta">Aut: ${escapeHtml(r.Autorizzatore)}</div>` : ""}${r.Note_o_Protocollo ? `<div class="item-meta">Note: ${escapeHtml(r.Note_o_Protocollo)}</div>` : ""}</div>`;
       }).join("");
     }
 
@@ -584,8 +603,10 @@
       let codiceOre = selectedCode;
       if (selectedType === "Straordinario" || selectedType === "Permesso") {
         const rawH = document.getElementById("empHours").value.trim().replace(",", ".");
-        if (!rawH || isNaN(Number(rawH))) { showAlert("empAlert", "Inserisci un numero di ore valido (es. +1.5 o -1).", false); return; }
-        codiceOre = rawH;
+        const parsedH = parseHours(rawH);
+        if (parsedH === null) { showAlert("empAlert", "Inserisci ore valide, diverse da zero e non oltre 24 (es. +1.5 o -1).", false); return; }
+        if (selectedType === "Straordinario" && parsedH < 0) { showAlert("empAlert", "Lo straordinario deve essere positivo. Per le ore in meno usa Permesso.", false); return; }
+        codiceOre = String(parsedH);
       }
       if (!dateVal) { showAlert("empAlert", "Seleziona la data.", false); return; }
       btn.disabled = true; btn.textContent = "Invio in corso...";
@@ -597,12 +618,16 @@
           Dispositivo_Origine: `${navigator.platform || "Mobile"} (${deviceId})`
         };
         const certFile = document.getElementById("empCert").files[0];
+        if (selectedType === "Malattia" && certFile && certFile.size > 8 * 1024 * 1024) {
+          showAlert("empAlert", "Il certificato supera 8 MB: allega una foto o un PDF piu leggero.", false);
+          return;
+        }
         if (selectedType === "Malattia" && certFile) {
           payload.Certificato_Nome = certFile.name;
           payload.Certificato_Mime = certFile.type || "application/octet-stream";
           payload.Certificato_Base64 = await fileToBase64(certFile);
         }
-        const data = await (await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) })).json();
+        const data = await fetchJson(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
         if (!data.ok) showAlert("empAlert", data.error || "Errore durante il salvataggio.", false);
         else {
           showAlert("empAlert", "Segnalazione salvata sul Foglio Google!", true);
@@ -617,7 +642,7 @@
     }
 
     function populateEmployeeSelects() {
-      const opts = EMPLOYEES.map(e => `<option value="${e}">${e}</option>`).join("");
+      const opts = EMPLOYEES.map(e => `<option value="${escapeHtml(e)}">${escapeHtml(e)}</option>`).join("");
       document.getElementById("tokenEmpSelect").innerHTML = opts;
       document.getElementById("manEmpSelect").innerHTML = opts;
       document.getElementById("adminEmpFilter").innerHTML = `<option value="all">Tutti i dipendenti</option>` + opts;
@@ -650,9 +675,9 @@
     async function loadAdminRecords(manual) {
       if (manual) document.getElementById("adminSyncNote").textContent = "Aggiornamento in corso...";
       try {
-        const data = await (await fetch(`${SCRIPT_URL}?mode=admin&adminKey=${encodeURIComponent(adminKey)}&_t=${Date.now()}`)).json();
-        if (!data.ok) { document.getElementById("adminRecordsList").innerHTML = `<div class="alert err">${data.error}</div>`; return; }
-        adminRecordsCache = (data.records || []).slice().reverse();
+        const data = await fetchJson(`${SCRIPT_URL}?mode=admin&adminKey=${encodeURIComponent(adminKey)}&_t=${Date.now()}`);
+        if (!data.ok) { document.getElementById("adminRecordsList").innerHTML = `<div class="alert err">${escapeHtml(data.error || "Errore di accesso.")}</div>`; return; }
+        adminRecordsCache = (Array.isArray(data.records) ? data.records : []).slice().reverse();
         updateAdminMonthDropdown();
         renderAdminRecords();
         const now = new Date();
@@ -678,35 +703,42 @@
         const st = String(r.Stato_Approvazione || "In attesa");
         const stLow = st.toLowerCase();
         const pillCls = stLow === "approvato" ? "ok" : (stLow === "rifiutato" ? "rej" : "wait");
-        return `<div class="item"><div class="item-top"><div><div class="item-title">${r.Dipendente} — ${formatDisplayDate(r.Data)}</div><div class="item-val">${r.Tipo_Eccezione}: ${r.Codice_o_Ore || ""} ${r.Km ? `(${r.Km} km)` : ""}</div></div><span class="pill ${pillCls}">${st}</span></div>${r.Note_o_Protocollo ? `<div class="item-meta">Note: ${r.Note_o_Protocollo}</div>` : ""}${stLow === "in attesa" ? `<div class="admin-actions"><button type="button" class="btn-approve" onclick="decideEntry('${r.ID_Voce}', 'approve')">Approva</button><button type="button" class="btn-reject" onclick="decideEntry('${r.ID_Voce}', 'reject')">Rifiuta</button></div>` : ""}</div>`;
+        return `<div class="item"><div class="item-top"><div><div class="item-title">${escapeHtml(r.Dipendente || "")} — ${escapeHtml(formatDisplayDate(r.Data))}</div><div class="item-val">${escapeHtml(r.Tipo_Eccezione || "")}: ${escapeHtml(r.Codice_o_Ore || "")} ${r.Km ? `(${escapeHtml(r.Km)} km)` : ""}</div></div><span class="pill ${pillCls}">${escapeHtml(st)}</span></div>${r.Note_o_Protocollo ? `<div class="item-meta">Note: ${escapeHtml(r.Note_o_Protocollo)}</div>` : ""}${stLow === "in attesa" ? `<div class="admin-actions"><button type="button" class="btn-approve" data-decide="approve" data-id="${escapeHtml(r.ID_Voce || "")}">Approva</button><button type="button" class="btn-reject" data-decide="reject" data-id="${escapeHtml(r.ID_Voce || "")}">Rifiuta</button></div>` : ""}</div>`;
       }).join("");
+      container.querySelectorAll("[data-decide]").forEach(b => b.addEventListener("click", () => decideEntry(b.dataset.id, b.dataset.decide, b)));
     }
 
-    async function decideEntry(idVoce, action) {
+    async function decideEntry(idVoce, action, btn) {
+      if (!idVoce) { alert("Voce senza ID: aggiorna l'elenco e riprova."); return; }
       const targetRecord = adminRecordsCache.find(r => String(r.ID_Voce) === String(idVoce));
-      const data = await (await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action, adminKey, ID_Voce: idVoce, Autorizzatore: "Amministratore Unoerre" }) })).json();
-      if (data.ok) {
-        await loadAdminRecords(true);
-        if (action === "reject") {
-          openEmployeeRejectionWhatsApp(targetRecord);
-        }
-      }
+      if (btn) btn.disabled = true;
+      try {
+        const data = await fetchJson(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action, adminKey, ID_Voce: idVoce, Autorizzatore: "Amministratore Unoerre" }) });
+        if (data.ok) {
+          await loadAdminRecords(true);
+          if (action === "reject") openEmployeeRejectionWhatsApp(targetRecord);
+        } else alert(data.error || "Operazione non riuscita.");
+      } catch (e) { alert("Errore di rete: operazione non confermata, aggiorna l'elenco."); }
+      finally { if (btn) btn.disabled = false; }
     }
 
     async function generateEmployeeLink() {
       const dip = document.getElementById("tokenEmpSelect").value;
-      const data = await (await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "issue_token", adminKey, Dipendente: dip, revokePrevious: true }) })).json();
-      if (!data.ok) { showAlert("tokenAlert", data.error || "Errore generazione token.", false); return; }
+      let data;
+      try { data = await fetchJson(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "issue_token", adminKey, Dipendente: dip, revokePrevious: true }) }); }
+      catch (e) { showAlert("tokenAlert", "Errore di rete durante la generazione del link.", false); return; }
+      if (!data.ok || !data.token) { showAlert("tokenAlert", data.error || "Errore generazione token.", false); return; }
       const fullLink = `${window.location.origin}${window.location.pathname}?dip=${encodeURIComponent(dip)}&token=${encodeURIComponent(data.token)}`;
       document.getElementById("generatedLinkInput").value = fullLink;
       document.getElementById("linkResultBox").classList.remove("hidden");
       showAlert("tokenAlert", `Nuovo link generato per ${dip} (vecchi link revocati).`, true);
     }
 
-    function copyGeneratedLink() {
+    async function copyGeneratedLink() {
       const inp = document.getElementById("generatedLinkInput");
-      inp.select(); navigator.clipboard.writeText(inp.value);
-      showAlert("tokenAlert", "Link copiato negli appunti!", true);
+      inp.select();
+      try { await navigator.clipboard.writeText(inp.value); showAlert("tokenAlert", "Link copiato negli appunti!", true); }
+      catch (e) { showAlert("tokenAlert", "Copia automatica non riuscita: copia il link a mano.", false); }
     }
 
     function shareLinkWhatsApp() {
@@ -720,10 +752,17 @@
       const tipo = document.getElementById("manType").value, ore = document.getElementById("manOre").value.trim().replace(",", ".");
       const km = document.getElementById("manKm").value.trim().replace(",", ".");
       if (!dt) { showAlert("manAlert", "Seleziona la data.", false); return; }
-      const data = await (await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "create", adminKey, Dipendente: dip, Data: dt, Mese_Anno: dt.slice(0, 7), Tipo_Eccezione: tipo, Codice_o_Ore: ore, Km: km, Stato_Approvazione: "Approvato", Autorizzatore: "Amministratore Unoerre" })
-      })).json();
+      const needsHours = (tipo === "Straordinario" || tipo === "Permesso");
+      if (needsHours && parseHours(ore) === null) { showAlert("manAlert", "Inserisci ore valide, diverse da zero e non oltre 24 (es. +1.5 o -1).", false); return; }
+      if (km && (isNaN(Number(km)) || Number(km) < 0)) { showAlert("manAlert", "I KM devono essere un numero non negativo.", false); return; }
+      if (tipo === "KM" && !km) { showAlert("manAlert", "Per una voce Solo KM inserisci i chilometri.", false); return; }
+      let data;
+      try {
+        data = await fetchJson(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "create", adminKey, Dipendente: dip, Data: dt, Mese_Anno: dt.slice(0, 7), Tipo_Eccezione: tipo, Codice_o_Ore: ore, Km: km, Stato_Approvazione: "Approvato", Autorizzatore: "Amministratore Unoerre" })
+        });
+      } catch (e) { showAlert("manAlert", "Errore di rete durante il salvataggio.", false); return; }
       if (data.ok) {
         showAlert("manAlert", "Voce salvata e approvata!", true);
         document.getElementById("manOre").value = ""; document.getElementById("manKm").value = "";
@@ -734,8 +773,10 @@
     async function downloadXlsx() {
       const month = document.getElementById("expMonth").value;
       if (!month) { showAlert("expAlert", "Seleziona prima il mese da esportare.", false); return; }
-      const data = await (await fetch(`${SCRIPT_URL}?mode=export_xlsx&adminKey=${encodeURIComponent(adminKey)}&month=${encodeURIComponent(month)}&state=approvato`)).json();
-      if (!data.ok) { showAlert("expAlert", data.error || "Errore export.", false); return; }
+      let data;
+      try { data = await fetchJson(`${SCRIPT_URL}?mode=export_xlsx&adminKey=${encodeURIComponent(adminKey)}&month=${encodeURIComponent(month)}&state=approvato`); }
+      catch (e) { showAlert("expAlert", "Errore di rete durante l'export.", false); return; }
+      if (!data.ok || !data.base64) { showAlert("expAlert", data.error || "Errore export.", false); return; }
       const a = document.createElement("a");
       a.href = "data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64," + data.base64;
       a.download = data.fileName || "Unoerre_Presenze.xlsx";
@@ -745,11 +786,13 @@
     async function sendConsulenteEmail() {
       const month = document.getElementById("expMonth").value;
       if (!month) { showAlert("expAlert", "Seleziona prima il mese da inviare.", false); return; }
-      const data = await (await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "send_report_email", adminKey, monthFilter: month, subject: `Unoerre S.r.l. — Foglio presenze ${month}`, body: `Buongiorno,\n\nin allegato il foglio presenze di Unoerre S.r.l. relativo a ${month}.\n\nCordiali saluti,\nAmministrazione Unoerre S.r.l.` })
-      })).json();
-      showAlert("expAlert", data.message || data.error || "Operazione completata.", Boolean(data.ok));
+      try {
+        const data = await fetchJson(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "send_report_email", adminKey, monthFilter: month, subject: `Unoerre S.r.l. — Foglio presenze ${month}`, body: `Buongiorno,\n\nin allegato il foglio presenze di Unoerre S.r.l. relativo a ${month}.\n\nCordiali saluti,\nAmministrazione Unoerre S.r.l.` })
+        });
+        showAlert("expAlert", data.message || data.error || "Operazione completata.", Boolean(data.ok));
+      } catch (e) { showAlert("expAlert", "Errore di rete: email non confermata.", false); }
     }
   </script>
 </body>
