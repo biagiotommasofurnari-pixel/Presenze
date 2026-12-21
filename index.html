@@ -151,16 +151,19 @@
           <button type="button" class="type-btn" data-type="Legge 104" data-code="L">Legge 104 (L)</button>
         </div>
         <div id="hoursBox">
-          <label for="empHours">Ore (es. +1, +1.5, -1, -2)</label>
+          <label for="empHours" id="empHoursLabel">Ore di straordinario (positive, es. 3 oppure +3)</label>
           <div class="chips">
-            <button type="button" class="chip" onclick="setHours('+0.5')">+0,5h</button>
-            <button type="button" class="chip" onclick="setHours('+1')">+1h</button>
-            <button type="button" class="chip" onclick="setHours('+1.5')">+1,5h</button>
-            <button type="button" class="chip" onclick="setHours('+2')">+2h</button>
-            <button type="button" class="chip" onclick="setHours('-1')">-1h</button>
-            <button type="button" class="chip" onclick="setHours('-2')">-2h</button>
+            <button type="button" class="chip" data-sign="+" onclick="setHours('+0.5')">+0,5h</button>
+            <button type="button" class="chip" data-sign="+" onclick="setHours('+1')">+1h</button>
+            <button type="button" class="chip" data-sign="+" onclick="setHours('+1.5')">+1,5h</button>
+            <button type="button" class="chip" data-sign="+" onclick="setHours('+2')">+2h</button>
+            <button type="button" class="chip" data-sign="-" onclick="setHours('-0.5')">-0,5h</button>
+            <button type="button" class="chip" data-sign="-" onclick="setHours('-1')">-1h</button>
+            <button type="button" class="chip" data-sign="-" onclick="setHours('-2')">-2h</button>
+            <button type="button" class="chip" data-sign="-" onclick="setHours('-3')">-3h</button>
           </div>
-          <input type="text" id="empHours" placeholder="Es. +1.5 oppure -2" inputmode="decimal" />
+          <input type="text" id="empHours" placeholder="Es. 3 oppure +3" inputmode="decimal" pattern="[+-]?[0-9]*[.,]?[0-9]*" autocomplete="off" aria-describedby="empHoursHint" />
+          <div class="item-meta" id="empHoursHint" style="margin:-6px 0 12px;">Lo straordinario si inserisce con ore positive.</div>
         </div>
         <div id="certBox" class="hidden">
           <label for="empCert">Allega certificato medico (opzionale)</label>
@@ -283,8 +286,9 @@
             <option value="Legge 104">Legge 104 (L)</option>
             <option value="KM">Solo KM</option>
           </select>
-          <label for="manOre">Ore straordinario o Codice (es. +1.5, 2, -1, FE)</label>
-          <input type="text" id="manOre" placeholder="Es. +1.5 oppure 2" />
+          <label for="manOre" id="manOreLabel">Ore di straordinario (positive, es. 3 oppure +3)</label>
+          <input type="text" id="manOre" placeholder="Es. 3 oppure +3" autocomplete="off" aria-describedby="manOreHint" />
+          <div class="item-meta" id="manOreHint" style="margin:-6px 0 12px;">Lo straordinario si inserisce con ore positive.</div>
           <label for="manKm">KM (opzionale)</label>
           <input type="number" step="0.1" id="manKm" placeholder="Es. 120" />
           <button type="button" class="btn-primary" onclick="submitAdminManual()">Salva voce approvata</button>
@@ -416,6 +420,79 @@
       if (!isFinite(n) || n === 0 || Math.abs(n) > 24) return null;
       return n;
     }
+    // Doppio controllo segno/tipo.
+    // Convenzione salvata: Straordinario = ore positive, Permesso = ore negative.
+    // Se l'utente scrive esplicitamente il segno opposto al tipo scelto, l'invio
+    // viene bloccato con un alert. Se scrive solo il numero senza segno (su
+    // iPhone la tastiera decimale non ha il meno), il segno viene derivato dal
+    // tipo: Straordinario 3 -> +3, Permesso 3 -> -3.
+    function validateSignedHours(tipo, raw) {
+      const t = String(raw ?? "").trim().replace(/\s+/g, "").replace(",", ".");
+      const parsed = parseHours(t);
+      if (parsed === null) {
+        const esempio = tipo === "Permesso" ? "es. -3, oppure solo 3 e il meno lo mette l'app" : "es. 3 oppure +3";
+        return { ok: false, error: `Inserisci ore valide, diverse da zero e non oltre 24 (${esempio}).` };
+      }
+      const quantita = Math.abs(parsed);
+      const quantitaIt = String(quantita).replace(".", ",");
+      if (tipo === "Straordinario") {
+        if (parsed < 0) {
+          return { ok: false, error: `Attenzione: hai scelto Straordinario ma hai scritto -${quantitaIt}. Lo straordinario va inserito con ore positive (es. ${quantitaIt} oppure +${quantitaIt}). Se sono ore in meno, scegli Permesso.` };
+        }
+        return { ok: true, value: quantita };
+      }
+      if (tipo === "Permesso") {
+        if (t.startsWith("+")) {
+          return { ok: false, error: `Attenzione: hai scelto Permesso ma hai scritto +${quantitaIt}. Il permesso va inserito con ore negative (es. -${quantitaIt}), oppure scrivi solo ${quantitaIt} e il meno lo mette l'app. Se sono ore in più, scegli Straordinario.` };
+        }
+        return { ok: true, value: -quantita };
+      }
+      return { ok: true, value: parsed };
+    }
+    function signAlert(alertId, inputId, msg) {
+      showAlert(alertId, msg, false);
+      alert(msg);
+      const input = document.getElementById(inputId);
+      if (input) { input.focus(); input.select(); }
+    }
+    function hoursUiText(tipo) {
+      if (tipo === "Permesso") {
+        return {
+          label: "Ore di permesso (negative, es. -3)",
+          placeholder: "Es. -3, oppure solo 3",
+          hint: "Scrivi solo il numero (es. 3): il meno lo mette l'app e verrà registrato -3. Se scrivi +3, l'invio viene bloccato."
+        };
+      }
+      if (tipo === "Straordinario") {
+        return {
+          label: "Ore di straordinario (positive, es. 3 oppure +3)",
+          placeholder: "Es. 3 oppure +3",
+          hint: "Lo straordinario si inserisce con ore positive. Se scrivi un valore negativo (es. -3), l'invio viene bloccato."
+        };
+      }
+      return {
+        label: "Codice (es. FE, M, AI, L)",
+        placeholder: "Es. FE",
+        hint: "Per questo tipo inserisci il codice, se richiesto."
+      };
+    }
+    function updateEmployeeHoursUi() {
+      const ui = hoursUiText(selectedType);
+      document.getElementById("empHoursLabel").textContent = ui.label;
+      document.getElementById("empHours").placeholder = ui.placeholder;
+      document.getElementById("empHoursHint").textContent = ui.hint;
+      const wantedSign = selectedType === "Permesso" ? "-" : "+";
+      document.querySelectorAll("#hoursBox .chip").forEach(chip => {
+        chip.classList.toggle("hidden", chip.dataset.sign !== wantedSign);
+      });
+    }
+    function updateManualHoursUi() {
+      const tipo = document.getElementById("manType").value;
+      const ui = hoursUiText(tipo);
+      document.getElementById("manOreLabel").textContent = ui.label;
+      document.getElementById("manOre").placeholder = ui.placeholder;
+      document.getElementById("manOreHint").textContent = ui.hint;
+    }
     function computeEmployeeSummary(records) {
       let presenze = 0, assenze = 0;
       (records || []).forEach(r => {
@@ -462,12 +539,18 @@
       el.textContent = msg;
       el.className = "alert " + (isOk ? "ok" : "err");
     }
-    function setHours(val) { document.getElementById("empHours").value = val; }
+    function setHours(val) {
+      const check = validateSignedHours(selectedType, val);
+      if (!check.ok) { signAlert("empAlert", "empHours", check.error); return; }
+      document.getElementById("empHours").value = val;
+    }
 
     window.addEventListener("DOMContentLoaded", () => {
       if (isAdminMode) {
         document.getElementById("adminView").classList.remove("hidden");
         populateEmployeeSelects();
+        document.getElementById("manType").addEventListener("change", updateManualHoursUi);
+        updateManualHoursUi();
         document.getElementById("manDate").value = todayIso();
         const now = new Date();
         document.getElementById("expMonth").value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
@@ -485,6 +568,7 @@
           document.getElementById("empTitle").textContent = currentDip;
         }
         setupTypeButtons();
+        updateEmployeeHoursUi();
         loadEmployeeHistory(false);
         setInterval(() => { if (!document.hidden) loadEmployeeHistory(false); }, 30000);
         document.addEventListener("visibilitychange", () => { if (!document.hidden) loadEmployeeHistory(false); });
@@ -501,6 +585,13 @@
           const needsHours = (selectedType === "Straordinario" || selectedType === "Permesso");
           document.getElementById("hoursBox").classList.toggle("hidden", !needsHours);
           document.getElementById("certBox").classList.toggle("hidden", selectedType !== "Malattia");
+          updateEmployeeHoursUi();
+          // Se il valore già scritto ha il segno opposto al nuovo tipo, avvisa subito.
+          const currentRaw = document.getElementById("empHours").value.trim();
+          if (needsHours && currentRaw) {
+            const check = validateSignedHours(selectedType, currentRaw);
+            if (!check.ok) showAlert("empAlert", check.error, false);
+          }
         });
       });
     }
@@ -602,11 +693,10 @@
       const noteVal = document.getElementById("empNote").value.trim();
       let codiceOre = selectedCode;
       if (selectedType === "Straordinario" || selectedType === "Permesso") {
-        const rawH = document.getElementById("empHours").value.trim().replace(",", ".");
-        const parsedH = parseHours(rawH);
-        if (parsedH === null) { showAlert("empAlert", "Inserisci ore valide, diverse da zero e non oltre 24 (es. +1.5 o -1).", false); return; }
-        if (selectedType === "Straordinario" && parsedH < 0) { showAlert("empAlert", "Lo straordinario deve essere positivo. Per le ore in meno usa Permesso.", false); return; }
-        codiceOre = String(parsedH);
+        const rawH = document.getElementById("empHours").value;
+        const check = validateSignedHours(selectedType, rawH);
+        if (!check.ok) { signAlert("empAlert", "empHours", check.error); return; }
+        codiceOre = String(check.value);
       }
       if (!dateVal) { showAlert("empAlert", "Seleziona la data.", false); return; }
       btn.disabled = true; btn.textContent = "Invio in corso...";
@@ -749,11 +839,16 @@
 
     async function submitAdminManual() {
       const dip = document.getElementById("manEmpSelect").value, dt = document.getElementById("manDate").value;
-      const tipo = document.getElementById("manType").value, ore = document.getElementById("manOre").value.trim().replace(",", ".");
+      const tipo = document.getElementById("manType").value;
+      let ore = document.getElementById("manOre").value.trim();
       const km = document.getElementById("manKm").value.trim().replace(",", ".");
       if (!dt) { showAlert("manAlert", "Seleziona la data.", false); return; }
       const needsHours = (tipo === "Straordinario" || tipo === "Permesso");
-      if (needsHours && parseHours(ore) === null) { showAlert("manAlert", "Inserisci ore valide, diverse da zero e non oltre 24 (es. +1.5 o -1).", false); return; }
+      if (needsHours) {
+        const check = validateSignedHours(tipo, ore);
+        if (!check.ok) { signAlert("manAlert", "manOre", check.error); return; }
+        ore = String(check.value);
+      }
       if (km && (isNaN(Number(km)) || Number(km) < 0)) { showAlert("manAlert", "I KM devono essere un numero non negativo.", false); return; }
       if (tipo === "KM" && !km) { showAlert("manAlert", "Per una voce Solo KM inserisci i chilometri.", false); return; }
       let data;
